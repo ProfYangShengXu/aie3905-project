@@ -1,0 +1,370 @@
+/* realtime.css — camera-first poster surface.
+ *
+ * The composition is DOM: a <video> plus ~400 real elements
+ * (.cf-bar / .cf-glyph / .cf-chip / .rt-text). Each component is laid out once
+ * and then moved with `transform`. Nothing here relies on the canvas.
+ *
+ * Layer order (z-index):
+ *   0 video   1 scrim   2 figure components   3 text   4 grain   5 vignette
+ *
+ * `will-change: transform` promotes each *live* component to its own compositor
+ * layer, so moving it is a compositor update rather than a layout. The frame
+ * loop only ever writes `transform` and `opacity` on these nodes.
+ */
+
+.rt-root {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* place-items only centres the ITEM inside its row; the row itself is placed
+     by align-content/justify-content, which default to start. The stage is
+     1080x1620 and always taller than the window once letterboxed, so without
+     these two the row starts at y=0 and the scaled poster hangs 360px below
+     the viewport bottom (its own layout box is untouched by transform). */
+  align-content: center;
+  justify-content: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #f7f2e7 0%, #F3EEE3 62%, #e6dfd0 100%);
+  overflow: hidden;
+  color: #111111;
+  font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif;
+}
+
+.rt-stage {
+  position: relative;
+  width: 1080px;
+  height: 1620px;
+  transform-origin: center center;
+  overflow: hidden;
+  background: #F3EEE3;
+  box-shadow: 0 40px 120px rgb(60 50 40 / 0.28);
+  isolation: isolate;
+}
+
+#rt-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* No CSS `filter` here on purpose: a per-frame video filter forces an
+   * offscreen pass over the whole 1080x1620 surface, which measured as the
+   * single largest frame cost on a software renderer. The darkening is done by
+   * the static .rt-scrim layer instead (composited once, not per frame). */
+}
+
+/* Global scrim: keeps the collage legible over any camera exposure. */
+.rt-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(243 238 227 / 0.62), rgb(243 238 227 / 0.40) 42%, rgb(243 238 227 / 0.70)),
+    radial-gradient(120% 90% at 50% 40%, transparent 38%, rgb(243 238 227 / 0.55) 100%);
+}
+
+/* S9: isolation column between the picture and the right-hand text block.
+ * Overrides `.rt-scrim`'s `inset:0` (the left edge must stay free), so
+ * `left:auto` is required for `right:0`+`width` to win. */
+.rt-scrim--text {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(243, 238, 227, 0.88));
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Component layers. `contain: layout style` is added on the *containers* only:
+ * on an absolute descendant it would re-base every component's containing
+ * block, which is the documented trap with `contain`. */
+.rt-figure,
+.rt-type {
+  position: absolute;
+  inset: 0;
+  contain: layout style;
+  pointer-events: none;
+}
+.rt-figure { z-index: 2; }
+.rt-type { z-index: 3; }
+
+/* --- collage components ------------------------------------------------ */
+
+.cf-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  contain: layout style paint;
+  backface-visibility: hidden;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px rgb(244 239 230 / 0.1);
+}
+
+.cf-glyph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  contain: layout style;
+  user-select: none;
+  backface-visibility: hidden;
+}
+
+.cf-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  contain: layout style paint;
+  backface-visibility: hidden;
+}
+
+/* --- text components (fixed boxes, x/y only) --------------------------- */
+
+.rt-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  white-space: pre;
+  will-change: transform;
+  contain: layout style;
+  color: #f4efe6;
+}
+.rt-text[data-role="title"] { font-weight: 700; }
+.rt-text[data-role="lead"] { font-weight: 600; }
+.rt-text[data-role="kicker"],
+.rt-text[data-role="meta"] { color: #b9b2a3; }
+.rt-text[data-role="leadEn"] { color: #b9b2a3; }
+.rt-text[data-role="body"] {
+  text-shadow: 0 0 2px #000, 0 2px 18px rgba(0, 0, 0, 0.8);
+}
+.rt-line { display: block; }
+
+/* --- overlays ---------------------------------------------------------- */
+
+.rt-grain,
+.rt-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rt-grain { z-index: 4; }
+.rt-vignette { z-index: 5; }
+
+.rt-grain {
+  /* No mix-blend-mode: blending a full-surface layer forces a backdrop read on
+   * every composite, and measured ~2x slower at 1080x1620 on software. */
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.rt-vignette {
+  background:
+    radial-gradient(80% 70% at 50% 42%, transparent 42%, rgb(0 0 0 / 0.4) 100%),
+    linear-gradient(to bottom, rgb(8 8 10 / 0.28), transparent 20%, transparent 80%, rgb(8 8 10 / 0.55));
+}
+
+/* --- HUD --------------------------------------------------------------- */
+
+.rt-hud {
+  position: fixed;
+  left: 32px;
+  top: 64px;
+  /* S13/L5：3–4 项带 dt；宽度同时受舞台左缘约束，窄栏里只换行、不压画面 */
+  max-width: min(360px, 46vw, calc(var(--stage-left, 420px) - 32px));
+  z-index: 10;
+  display: grid;
+  gap: 14px;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
+}
+
+.rt-brand {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  position: fixed;
+  /* S13：竖排柱移到页边（left:32），把紧贴画面的栏位让给问句；
+     原先锚在 stage.left - 20，会与「AI 问」标签在 543–564px 处重叠。 */
+  left: 32px;
+  top: 120px;
+  font: 600 11px/1 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.16em;
+  color: #d9d2c2;
+}
+
+.rt-live {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 7px;
+  border: 1px solid #e2603f;
+  color: #e2603f;
+  letter-spacing: 0.12em;
+}
+
+.rt-live[data-state="live"] {
+  background: #e2603f;
+  color: #140b08;
+  animation: rt-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes rt-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.rt-stats {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+  font: 11px/1.3 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.08em;
+}
+
+.rt-stats div { display: grid; gap: 4px; }
+.rt-stats dd { white-space: nowrap; }
+.rt-stats dt { color: #7d776c; }
+.rt-stats dd { margin: 0; color: #f4efe6; font-size: 15px; letter-spacing: 0.03em; }
+
+.rt-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 62% 42% at 50% 50%,
+      rgb(8 8 10 / 0.94) 0%,
+      rgb(8 8 10 / 0.86) 55%,
+      rgb(8 8 10 / 0) 78%);
+  backdrop-filter: none;
+  color: #f4efe6;
+}
+
+.rt-hint[hidden] { display: none; }
+.rt-hint strong { font: 600 34px/1.2 "Noto Serif CJK SC", serif; }
+.rt-hint span { color: #b9b2a3; }
+.rt-hint button {
+  margin: 18px auto 0;
+  padding: 10px 18px;
+  border: 1px solid #e2603f;
+  background: transparent;
+  color: #e2603f;
+  font: inherit;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.rt-hint button:hover { background: #e2603f; color: #140b08; }
+
+.rt-foot {
+  position: fixed;
+  left: 24px;
+  right: 24px;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: 11px/1.3 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.06em;
+  color: #7d776c;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .rt-stats { gap: 12px; }
+  .rt-foot { display: none; }
+}
+
+/* L5: 3–4 metrics, each with its tag (11px #7d776c). SEGMENT / SOLVE / PRESET
+   stay behind ?debug=mode so the row cannot split into two lines of seven. */
+.rt-hud dl > div:nth-child(2),
+.rt-hud dl > div:nth-child(3),
+.rt-hud dl > div:nth-child(5) { display: none; }
+body.rt-debug .rt-hud dl > div { display: flex; }
+.rt-hud dd { font-variant-numeric: tabular-nums; }
+
+/* tag + value on one baseline; wraps instead of overflowing the 360px cap */
+.rt-hud dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.rt-hud dl > div { display: flex; gap: 6px; align-items: baseline; }
+.rt-hud dt { display: block; font-size: 11px; color: #7d776c; letter-spacing: .08em; }
+.rt-hud dd { font-size: 13px; letter-spacing: .04em; }
+body.rt-debug .rt-hud dl { flex-wrap: wrap; }
+
+/* QA 行默认收起；publish() 在 degraded / fallback 时用内联 display:flex 打开 */
+.rt-hud dl > div:nth-child(7) { display: none; }
+
+/* --- editorial grid: rules + captions (S1 / S3) ------------------------ */
+
+.rt-rule {
+  position: fixed;
+  left: 32px;
+  right: 32px;
+  height: 1px;
+  background: rgba(244, 239, 230, 0.14);
+  z-index: 9;
+  pointer-events: none;
+}
+.rt-rule--top { top: 56px; }
+.rt-rule--bottom { bottom: 56px; }
+
+.rt-caption {
+  position: fixed;
+  z-index: 9;
+  font: 400 9.5px/1.6 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.16em;
+  color: #7d776c;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.rt-caption--no { right: 32px; top: 64px; }
+.rt-caption--foot { left: 32px; bottom: 64px; }
+
+/* --- motion tiers (S10) ------------------------------------------------ */
+
+@keyframes rt-settle {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.rt-figure[data-first="1"] {
+  animation: rt-settle 600ms cubic-bezier(.22,.8,.24,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- 2026-11-23 palette override v3: 黑底白字 ---- */
+#rt-stage { background: #111111 !important; box-shadow: 0 40px 120px rgb(0 0 0 / .55) !important; }
+#rt-video { opacity: 1 !important; filter: grayscale(1) contrast(1.1) brightness(.92) !important; }
+.rt-scrim {
+  background:
+    linear-gradient(to bottom, rgba(17,17,17,.58), rgba(17,17,17,.36) 42%, rgba(17,17,17,.68)),
+    radial-gradient(120% 90% at 50% 40%, transparent 42%, rgba(17,17,17,.55) 100%) !important;
+}
+.rt-scrim--text { background: linear-gradient(90deg, transparent, rgba(17,17,17,.85)) !important; }
+.cf-bar { background: transparent !important; }
+.cf-chip { background: #D9541E !important; }
+.cf-glyph { color: #F3EEE3 !important; text-shadow: none !important; }

@@ -1,0 +1,36 @@
+{
+  "id": "comp-tall-negative",
+  "art": "art/comp-tall.png",
+  "artHash": "0a75d5004784",
+  "derivedAlpha": false,
+  "sourceSize": [
+    360,
+    1500
+  ],
+  "bbox": {
+    "x": 43,
+    "y": 12,
+    "w": 274,
+    "h": 1476
+  },
+  "visibleCrop": {
+    "x": 15,
+    "y": 0,
+    "w": 330,
+    "h": 1500
+  },
+  "box": {
+    "x": 680.4,
+    "y": 48.6,
+    "w": 334.8,
+    "h": 1522.8
+  },
+  "maskSize": [
+    335,
+    1523
+  ],
+  "coverage": 0.4,
+  "maskUrl": "masks/comp-tall-negative.png",
+  "gridUrl": "masks/comp-tall-negative.grid.png",
+  "gridBin": "masks/comp-tall-negative.grid.bin"
+}

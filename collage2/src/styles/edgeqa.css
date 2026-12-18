@@ -1,0 +1,215 @@
+/* edgeqa.css — the "two black bars" dialogue layer.
+ *
+ * This layer lives in the viewport, outside `.rt-stage`, because the stage is
+ * transform-scaled with `overflow: hidden`. Everything here is absolutely
+ * positioned by `src/lib/edgeqa.mjs` from the measured stage rect; the CSS only
+ * supplies the look, the per-character fade and the strip fallback.
+ *
+ * Layer order: above the collage (15), below the camera-error hint (20).
+ */
+
+.rt-qa {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  color: #f4efe6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rt-qa[hidden] {
+  display: none;
+}
+
+.rt-qa-panel {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* S13 两侧栏贴画面（栏内对齐到舞台边），不贴视口边缘：
+   否则 1920 下 600px 宽的栏把「AI 问 / 你答」推到屏幕上最外侧，离画面 580px。 */
+.rt-qa-left {
+  justify-content: flex-end;
+}
+.rt-qa-right {
+  justify-content: flex-start;
+}
+.rt-qa-left .rt-qa-text {
+  text-align: right;
+}
+.rt-qa-right .rt-qa-text,
+.rt-qa-right .rt-qa-input {
+  text-align: left;
+}
+
+.rt-qa-label {
+  /* L5: absolute so it can sit on the caret's line (edgeqa.mjs publishes the
+     caret rect); it must not push the answer text down any more. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  flex: 0 0 auto;
+  font: 600 11px/1.2 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.18em;
+  color: #7d776c;
+  white-space: nowrap;
+}
+
+.rt-qa-text {
+  margin: 0;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: normal;
+  line-break: strict;
+  color: #f4efe6;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.65);
+  transition: opacity 240ms ease;
+}
+
+.rt-qa-left .rt-qa-text {
+  font-family: "Noto Serif CJK SC", "Songti SC", serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.rt-qa-right .rt-qa-text {
+  font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #cfc8b8;
+}
+
+/* One span per character: placed up front, then only opacity changes. */
+.rt-qa-ch {
+  display: inline;
+  opacity: 0;
+  will-change: auto;
+}
+.rt-qa[data-reduce="1"] .rt-qa-ch {
+  transition: none !important;
+}
+
+.rt-qa-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: #e2603f;
+  animation: rt-qa-blink 1s steps(1, end) infinite;
+}
+.rt-qa-caret[hidden] {
+  display: none;
+}
+
+/* IME pre-edit text (compositionupdate data).  Deliberately dim + dashed so it
+ * reads as "not committed yet": Enter would commit it, not send the answer. */
+.rt-qa-comp {
+  display: inline;
+  margin-left: 3px;
+  opacity: 0.55;
+  border-bottom: 1px dashed currentColor;
+  font-style: normal;
+}
+.rt-qa-comp[hidden] {
+  display: none;
+}
+
+@keyframes rt-qa-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.12; }
+}
+
+.rt-qa-ph {
+  flex: 0 0 auto;
+  font: 11px/1.5 "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  letter-spacing: 0.04em;
+  color: #8a8478;
+  white-space: nowrap;
+}
+.rt-qa-ph[hidden] {
+  display: none;
+}
+
+/* --- degraded: one strip below the picture ------------------------------ */
+
+.rt-qa--strip .rt-qa-panel {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.rt-qa--strip .rt-qa-right {
+  justify-content: flex-end;
+}
+.rt-qa--strip .rt-qa-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  /* Flex items default to min-width:auto; without this a long string would
+     widen the row instead of staying inside the strip. */
+  min-width: 0;
+  max-width: 100%;
+}
+.rt-qa--strip .rt-qa-ph {
+  overflow: hidden;
+}
+
+/* Screen-reader-only live region: the question is announced once, whole, not
+ * character by character. */
+.rt-qa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-qa-caret { animation: none; }
+}
+
+/* 思考态：三个点在跳，不写「正在看画面」这种系统话 */
+.rt-qa-dots { display: inline-flex; align-items: center; gap: 7px; height: 1em; }
+.rt-qa-dots i {
+  width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .2;
+  animation: qa-dot 1.1s ease-in-out infinite;
+}
+.rt-qa-dots i:nth-child(2) { animation-delay: .16s; }
+.rt-qa-dots i:nth-child(3) { animation-delay: .32s; }
+@keyframes qa-dot {
+  0%, 100% { opacity: .16; transform: translateY(0); }
+  50%      { opacity: 1;   transform: translateY(-3px); }
+}
+/* Hidden input: a focused editable element is the only reliable way to start
+ * a CJK IME composition on Windows.  It must stay visually invisible -- the
+ * dialogue itself is the rendered answer text in the right bar. */
+.rt-qa-input {
+  position: static; box-sizing: border-box; width: 100%; max-width: 220px; height: 34px;
+  margin: 10px 0 0; padding: 0 2px 6px; resize: none;
+  background: transparent; border: 0; border-bottom: 1px solid rgba(226,96,63,.55);
+  color: transparent; text-align: right; caret-color: transparent;
+  font-family: "Noto Sans CJK SC","PingFang SC",sans-serif; font-size: 16px; line-height: 1.5;
+  outline: none;
+  transition: border-bottom-color 120ms cubic-bezier(.22,.8,.24,1);
+}
+.rt-qa-input::placeholder { color: #6f6a62; letter-spacing: .04em; }
+.rt-qa-input.composing { color: #cfc8b8; }
+.rt-qa-input:focus { border-bottom-color: #c8543a; }
+@media (prefers-reduced-motion: reduce) {
+  .rt-qa-dots i { animation: none; opacity: .8; }
+}
+
+/* 上屏后的字交给答句区显示，输入框只留光标；组合中的拼音要看得见 */
+.rt-qa-input { color: transparent; }
+.rt-qa-input.composing { color: #c9c4bb; }
+/* 讲台模式：底部那行按键说明收起来，按 H 才出现 */
+.rt-foot.quiet { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.rt-foot.quiet:hover { opacity: 1; }

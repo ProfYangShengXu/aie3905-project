@@ -1,0 +1,36 @@
+{
+  "id": "mirror-decor",
+  "art": "art/mirror.png",
+  "artHash": "d4ccf429e89c",
+  "derivedAlpha": false,
+  "sourceSize": [
+    600,
+    1331
+  ],
+  "bbox": {
+    "x": 0,
+    "y": 0,
+    "w": 600,
+    "h": 1331
+  },
+  "visibleCrop": {
+    "x": 0,
+    "y": 43,
+    "w": 600,
+    "h": 1246
+  },
+  "box": {
+    "x": 237.6,
+    "y": 226.8,
+    "w": 604.8,
+    "h": 1255.5
+  },
+  "maskSize": [
+    605,
+    1256
+  ],
+  "coverage": 0.33,
+  "maskUrl": "masks/mirror-decor.png",
+  "gridUrl": "masks/mirror-decor.grid.png",
+  "gridBin": "masks/mirror-decor.grid.bin"
+}

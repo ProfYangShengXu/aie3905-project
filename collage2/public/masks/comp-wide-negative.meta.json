@@ -1,0 +1,36 @@
+{
+  "id": "comp-wide-negative",
+  "art": "art/comp-wide.png",
+  "artHash": "e32ceee12d65",
+  "derivedAlpha": false,
+  "sourceSize": [
+    1400,
+    520
+  ],
+  "bbox": {
+    "x": 0,
+    "y": 100,
+    "w": 1400,
+    "h": 419
+  },
+  "visibleCrop": {
+    "x": 379,
+    "y": 0,
+    "w": 642,
+    "h": 520
+  },
+  "box": {
+    "x": 378,
+    "y": 1004.4,
+    "w": 680.4,
+    "h": 550.8
+  },
+  "maskSize": [
+    680,
+    551
+  ],
+  "coverage": 0.31,
+  "maskUrl": "masks/comp-wide-negative.png",
+  "gridUrl": "masks/comp-wide-negative.grid.png",
+  "gridBin": "masks/comp-wide-negative.grid.bin"
+}

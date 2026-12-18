@@ -1,0 +1,18 @@
+{
+  "id": "mage-decor",
+  "paradigm": "decor",
+  "art": "art/mage.png",
+  "canvas": { "w": 1080, "h": 1620 },
+  "artBox": { "x": 0.55, "y": 0.1, "w": 0.44, "h": 0.82 },
+  "palette": { "from": "art/mage.png", "primary": "auto", "accent": "auto" },
+  "copy": {
+    "title": "触手",
+    "kicker": "法师 · 第一流派",
+    "lead": "层数上限 8",
+    "leadEn": "TENTACLE",
+    "body": "消耗层数换取伤害。每层触手在回合结束时回缩一格，未回缩的层数在下个回合开始时转化为护甲。层数上限八层，超出上限的部分立即结算为一次范围伤害。",
+    "meta": ["速度 4-7", "12 机制", "REF-0631"]
+  },
+  "fragments": "auto",
+  "seed": 17
+}

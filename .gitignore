@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+dist/
+out/
+*.log
+.DS_Store
+*.bak-*
+.pw-browsers/

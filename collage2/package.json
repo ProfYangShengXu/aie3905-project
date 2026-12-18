@@ -1,0 +1,32 @@
+{
+  "name": "collage2",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Realtime component collage: camera -> segmentation -> DOM components assembled into the person, moving with them",
+  "scripts": {
+    "prepare": "node scripts/prepare.mjs",
+    "pages": "node scripts/pages.mjs",
+    "dev": "node scripts/pages.mjs && vite",
+    "build": "node scripts/pages.mjs && vite build",
+    "export": "node scripts/export.mjs",
+    "check": "node scripts/check.mjs",
+    "realtime": "vite --open /realtime.html",
+    "camera:build": "python3 scripts/make-fake-camera.py && python3 scripts/make-fake-camera.py --pan 90 --out out/camera-demo-pan.y4m",
+    "camera:modes": "python3 scripts/make-mode-clips.py",
+    "mode:test": "node scripts/mode-solver-test.mjs",
+    "qa:test": "python3 scripts/ask-test.py",
+    "verify:modes": "node scripts/verify-modes.mjs",
+    "verify:edgeqa": "node scripts/verify-edgeqa.mjs",
+    "shots:modes": "node scripts/shoot-modes.mjs",
+    "realtime:check": "node scripts/realtime-test.mjs",
+    "all": "npm run prepare && npm run pages && npm run export && npm run realtime:check && npm run check"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.1.1",
+    "culori": "^4.0.2",
+    "playwright": "^1.64.1",
+    "sharp": "^0.35.5",
+    "vite": "^6.4.5"
+  }
+}

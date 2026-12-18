@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>collage2 · 实时负形</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0d0d10; color: #f4efe6;
+           font: 15px/1.5 "Noto Sans CJK SC", "PingFang SC", sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 56px 24px; }
+    h1 { font: 600 44px/1.1 "Noto Serif CJK SC", serif; margin: 0 0 8px; }
+    p { color: #b9b2a3; }
+    ul { list-style: none; padding: 0; margin: 28px 0; }
+    li { border-top: 1px solid #2a2a31; }
+    a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 4px;
+        color: #f4efe6; text-decoration: none; }
+    a:hover { color: #e2603f; }
+    .tag { color: #8a8375; font-size: 12px; letter-spacing: .08em; }
+    .live { border: 1px solid #e2603f; padding: 2px 8px; color: #e2603f; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>collage2</h1>
+  <p>摄像头 → 浏览器内人物分割 → 算法用真实 DOM 组件拼出人形，并跟着人移动。静态海报是同一条解算管线的副产品。</p>
+  <ul id="list">
+    <li><a href="./realtime.html"><span>实时 · 组件拼成的人 <span class="live">LIVE</span></span><span class="tag">摄像头 / 30 fps+ · DOM 组件</span></a></li>
+  </ul>
+  <script type="module">
+    // Imported, not fetched: `src/generated/` is outside Vite's public dir, so a
+    // runtime fetch 404s in the built site. The import is bundled instead.
+    import pages from './src/generated/pages.json';
+    const ul = document.getElementById('list');
+    for (const p of pages) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = './' + p.page;
+      a.innerHTML = `<span>${p.id}</span><span class="tag">${p.paradigm} · ${p.canvas.w}×${p.canvas.h}</span>`;
+      li.appendChild(a); ul.appendChild(li);
+    }
+  </script>
+</main>
+</body>
+</html>

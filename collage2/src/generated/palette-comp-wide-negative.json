@@ -1,0 +1,45 @@
+{
+  "name": "comp-wide-negative",
+  "paper": "#fbf0f1",
+  "paper2": "#e9dbdd",
+  "ink": "#0a3a3c",
+  "muted": "#4f696a",
+  "accent": "#bf683f",
+  "tint1": "#f6e0cd",
+  "tint2": "#f7cbcc",
+  "rule": "#a9bcbc",
+  "contrast": {
+    "body": 11.19,
+    "muted": 5.29,
+    "accent": 3.58
+  },
+  "swatches": [
+    {
+      "hex": "#123c3c",
+      "share": 0.786
+    },
+    {
+      "hex": "#1d5752",
+      "share": 0.098
+    },
+    {
+      "hex": "#0a3a3c",
+      "share": 0.042
+    },
+    {
+      "hex": "#bf683f",
+      "share": 0.017
+    },
+    {
+      "hex": "#77563e",
+      "share": 0.011
+    },
+    {
+      "hex": "#935d3e",
+      "share": 0.009
+    }
+  ],
+  "source": "art/comp-wide.png",
+  "maskCoverage": 0.31,
+  "artHash": "e32ceee12d65"
+}

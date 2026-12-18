@@ -1,0 +1,134 @@
+[
+  {
+    "id": "comp-full-decor",
+    "paradigm": "decor",
+    "mask": "907x1523",
+    "coverage": 0.31135071945456233,
+    "palette": {
+      "body": 11.19,
+      "muted": 5.29,
+      "accent": 3.65
+    },
+    "css": {
+      "--paper": "#fbf0f1",
+      "--paper-2": "#e9dbdd",
+      "--ink": "#0a3a3c",
+      "--muted": "#4f696a",
+      "--accent": "#bb683f",
+      "--tint-1": "#f5e1cd",
+      "--tint-2": "#f7cbcb",
+      "--rule": "#a9bcbc"
+    },
+    "ms": 194
+  },
+  {
+    "id": "comp-tall-negative",
+    "paradigm": "negative",
+    "mask": "335x1523",
+    "coverage": 0.4015422789493788,
+    "palette": {
+      "body": 11.2,
+      "muted": 5.3,
+      "accent": 3.46
+    },
+    "css": {
+      "--paper": "#fbf0f1",
+      "--paper-2": "#e9dbdd",
+      "--ink": "#093a3c",
+      "--muted": "#4e696a",
+      "--accent": "#c4693f",
+      "--tint-1": "#f5e1cd",
+      "--tint-2": "#f7cbcb",
+      "--rule": "#a9bcbc"
+    },
+    "ms": 92
+  },
+  {
+    "id": "comp-wide-negative",
+    "paradigm": "negative",
+    "mask": "680x551",
+    "coverage": 0.311675018891962,
+    "palette": {
+      "body": 11.19,
+      "muted": 5.29,
+      "accent": 3.58
+    },
+    "css": {
+      "--paper": "#fbf0f1",
+      "--paper-2": "#e9dbdd",
+      "--ink": "#0a3a3c",
+      "--muted": "#4f696a",
+      "--accent": "#bf683f",
+      "--tint-1": "#f6e0cd",
+      "--tint-2": "#f7cbcc",
+      "--rule": "#a9bcbc"
+    },
+    "ms": 89
+  },
+  {
+    "id": "mage-decor",
+    "paradigm": "decor",
+    "mask": "475x1328",
+    "coverage": 0.4930088154475569,
+    "palette": {
+      "body": 11.06,
+      "muted": 5.31,
+      "accent": 3.5
+    },
+    "css": {
+      "--paper": "#fbf0f1",
+      "--paper-2": "#e9dbdd",
+      "--ink": "#0a3b3c",
+      "--muted": "#4e6969",
+      "--accent": "#c2693f",
+      "--tint-1": "#f5e1cd",
+      "--tint-2": "#f7cbcb",
+      "--rule": "#a9bcbc"
+    },
+    "ms": 110
+  },
+  {
+    "id": "mage-negative",
+    "paradigm": "negative",
+    "mask": "497x1361",
+    "coverage": 0.48502775596688097,
+    "palette": {
+      "body": 11.06,
+      "muted": 5.31,
+      "accent": 3.5
+    },
+    "css": {
+      "--paper": "#fbf0f1",
+      "--paper-2": "#e9dbdd",
+      "--ink": "#0a3b3c",
+      "--muted": "#4e6969",
+      "--accent": "#c2693f",
+      "--tint-1": "#f5e1cd",
+      "--tint-2": "#f7cbcb",
+      "--rule": "#a9bcbc"
+    },
+    "ms": 129
+  },
+  {
+    "id": "mirror-decor",
+    "paradigm": "decor",
+    "mask": "605x1256",
+    "coverage": 0.3285765967175434,
+    "palette": {
+      "body": 17.77,
+      "muted": 5.43,
+      "accent": 3.03
+    },
+    "css": {
+      "--paper": "#ecf5fa",
+      "--paper-2": "#d6e2e8",
+      "--ink": "#100a09",
+      "--muted": "#646362",
+      "--accent": "#918b8a",
+      "--tint-1": "#f9dfd0",
+      "--tint-2": "#f5cad5",
+      "--rule": "#c4b3b0"
+    },
+    "ms": 176
+  }
+]

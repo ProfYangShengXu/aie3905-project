@@ -1,0 +1,36 @@
+{
+  "id": "comp-full-decor",
+  "art": "art/comp-full.png",
+  "artHash": "a565c4cb9153",
+  "derivedAlpha": false,
+  "sourceSize": [
+    1000,
+    1500
+  ],
+  "bbox": {
+    "x": 76,
+    "y": 54,
+    "w": 848,
+    "h": 1434
+  },
+  "visibleCrop": {
+    "x": 53,
+    "y": 0,
+    "w": 894,
+    "h": 1500
+  },
+  "box": {
+    "x": 86.4,
+    "y": 48.6,
+    "w": 907.2,
+    "h": 1522.8
+  },
+  "maskSize": [
+    907,
+    1523
+  ],
+  "coverage": 0.31,
+  "maskUrl": "masks/comp-full-decor.png",
+  "gridUrl": "masks/comp-full-decor.grid.png",
+  "gridBin": "masks/comp-full-decor.grid.bin"
+}

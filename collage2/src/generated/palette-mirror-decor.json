@@ -1,0 +1,45 @@
+{
+  "name": "mirror-decor",
+  "paper": "#ecf5fa",
+  "paper2": "#d6e2e8",
+  "ink": "#100a09",
+  "muted": "#646362",
+  "accent": "#918b8a",
+  "tint1": "#f9dfd0",
+  "tint2": "#f5cad5",
+  "rule": "#c4b3b0",
+  "contrast": {
+    "body": 17.77,
+    "muted": 5.43,
+    "accent": 3.03
+  },
+  "swatches": [
+    {
+      "hex": "#110c09",
+      "share": 0.122
+    },
+    {
+      "hex": "#e4dede",
+      "share": 0.099
+    },
+    {
+      "hex": "#443b39",
+      "share": 0.097
+    },
+    {
+      "hex": "#181210",
+      "share": 0.086
+    },
+    {
+      "hex": "#615c5b",
+      "share": 0.084
+    },
+    {
+      "hex": "#221918",
+      "share": 0.073
+    }
+  ],
+  "source": "art/mirror.png",
+  "maskCoverage": 0.33,
+  "artHash": "d4ccf429e89c"
+}

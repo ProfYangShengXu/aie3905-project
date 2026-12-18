@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倒影 · 现场</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.loli.net">
+<link href="https://fonts.loli.net/css2?family=Anton&family=Noto+Sans+SC:wght@200;300;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EEE3; --ink:#111111; --accent:#D9541E; --muted:#6b655c;
+  /* 粗：拉丁用 Archivo Black，中文用站酷庆科黄油体（开源 OFL） */
+  --display:"Anton","Noto Sans SC",sans-serif;
+  /* 细：中文 Noto Sans SC 200，拉丁回落 Inter Light */
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --cjk:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+
+  --t1:clamp(140px,18vw,296px);
+  --t2:clamp(18px,1.4vw,23px);
+  --t3:clamp(13px,.88vw,15px);
+  --t4:clamp(10px,.66vw,11px);
+}
+body.dark{ --paper:#111111; --ink:#F3EEE3; --muted:#8a8478; }
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:clip;background:var(--paper);color:var(--ink)}
+body{font-family:var(--cjk);-webkit-font-smoothing:antialiased}
+figure{margin:0}
+
+.stage{display:grid;grid-template-columns:40% 60%;height:100vh}
+
+/* ===== 左：内容（40%） ===== */
+.content{
+  position:relative;z-index:3;height:100%;
+  padding:34px 40px 30px 44px;
+  display:flex;flex-direction:column;overflow:clip;
+  background-image:repeating-linear-gradient(90deg,
+    rgba(17,17,17,.075) 0 .5px, transparent .5px calc(100% / 12));
+}
+/* 内容与画面之间的橙色分隔线 */
+.content::after{content:"";position:absolute;right:0;top:0;bottom:0;
+  width:3px;background:var(--accent);z-index:4}
+
+/* ===== 背景布线：一条竖线、一条横线、圆、椭圆、方框、中心放射 ===== */
+.wiring{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:clip}
+.vline{position:absolute;left:26px;top:0;bottom:0;width:1px;background:var(--ink);opacity:.22}
+.hline{position:absolute;left:0;right:0;top:62%;height:1px;background:var(--ink);opacity:.12}
+.ring{position:absolute;left:-150px;top:110px;width:400px;height:400px;
+      border:1.5px solid var(--ink);border-radius:50%;opacity:.22}
+.ellipse{position:absolute;right:-110px;bottom:150px;width:400px;height:200px;
+         border:1.5px solid var(--ink);border-radius:50%;
+         transform:rotate(-16deg);opacity:.20}
+.box{position:absolute;left:14px;top:296px;width:300px;height:168px;
+     border:1.2px solid var(--ink);transform:rotate(2.2deg);opacity:.24}
+
+/* 中心放射：从橙色实心圆向外 */
+.hub{position:absolute;left:47%;top:50%;width:0;height:0}
+.burst{
+  position:absolute;left:-230px;top:-230px;width:460px;height:460px;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,
+             var(--ink) 0deg .45deg, transparent .45deg 2.2deg);
+  -webkit-mask-image:
+    radial-gradient(circle at 50% 50%,transparent 12%,#000 20%,#000 90%,transparent 98%),
+    linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.45) 78%,transparent 92%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    radial-gradient(circle at 50% 50%,transparent 12%,#000 20%,#000 90%,transparent 98%),
+    linear-gradient(to bottom,#000 0%,#000 62%,rgba(0,0,0,.45) 78%,transparent 92%);
+  mask-composite:intersect;
+  opacity:.26;
+}
+/* 橙圆：不跟放射同心，故意错开 */
+/* 橙圆 + 绕它一圈的英文 */
+.orb{position:absolute;left:63%;top:56%;width:150px;height:150px;z-index:3}
+.dot{position:absolute;inset:0;border-radius:50%;background:var(--accent)}
+.orb svg{position:absolute;left:50%;top:50%;width:320px;height:320px;
+         transform:translate(-50%,-50%);overflow:visible}
+.arctext{font-family:var(--sans);font-size:10px;letter-spacing:.3em;
+         fill:var(--ink);opacity:.8}
+.arctext.big{font-size:8.5px;letter-spacing:.34em;opacity:.5}
+/* 第三段弧：横跨内容区底部 */
+.arc-wide{position:absolute;left:-24px;bottom:58px;width:calc(100% + 48px);
+          height:auto;z-index:1;pointer-events:none;overflow:visible}
+.arc-wide text{font-family:var(--sans);font-size:10px;letter-spacing:.34em;
+               fill:var(--ink);opacity:.45}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;
+     font-family:var(--sans);font-size:var(--t4);position:relative;z-index:2}
+.top span{background:var(--paper);padding:1px 6px}
+.top .en{letter-spacing:.6em;text-transform:uppercase;color:var(--accent)}
+
+/* 竖排英文：贴内容区右缘 */
+.side-en{
+  position:absolute;right:8px;top:112px;z-index:2;
+  writing-mode:vertical-rl;
+  font-family:var(--sans);font-size:var(--t4);
+  letter-spacing:.44em;text-transform:uppercase;color:var(--muted);
+}
+
+/* 标题：底部网点消融；左移 8px 破坏左轴 */
+/* 标题：实心。底下一层同字形的纸色描边，把放射线在字周围挡掉 */
+.title{
+  position:relative;z-index:7;margin:20px 0 0 -8px;
+  font-family:var(--display);font-weight:900;
+  font-size:var(--t1);line-height:.86;letter-spacing:-.085em;
+  width:calc(100% + 8px);
+}
+.title .knock{
+  position:absolute;left:0;top:0;display:block;z-index:1;
+  color:var(--paper);
+  -webkit-text-stroke:14px var(--paper);
+  paint-order:stroke fill;
+}
+.title .solid{
+  position:relative;z-index:7;display:block;color:var(--ink);
+  -webkit-text-stroke:0;
+}
+
+.statement{
+  margin:46px 0 0 0;
+  font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(12.5px,1.16vw,17px);line-height:1.38;letter-spacing:.012em;
+  width:18em;max-width:none;position:relative;z-index:2;
+  background:var(--ink);color:var(--paper);
+  padding:9px 11px 10px;
+  transform:rotate(-1.4deg);transform-origin:left top;
+}
+
+.ask{margin-top:auto;margin-left:5px;position:relative;z-index:2}
+.ask .rule{height:1px;background:var(--ink);margin-bottom:9px}
+/* 反白条：满宽墨色块，字反白 */
+.ask .head{
+  display:flex;align-items:baseline;gap:12px;
+  font-family:var(--sans);font-size:var(--t4);
+  background:var(--ink);color:var(--paper);
+  height:14px;padding:0;margin-left:-12px;
+}
+/* 编号锚点：压在标题下缘的巨大 03 */
+.anchor{
+  position:absolute;left:6px;top:520px;z-index:1;
+  font-family:var(--display);font-size:clamp(90px,9.5vw,150px);
+  line-height:.8;color:var(--ink);opacity:.16;pointer-events:none;
+}
+.ask .num{font-size:var(--t2);font-weight:600}
+.ask .q{margin:7px 0 0;font-size:clamp(19px,1.55vw,25px);font-weight:500;
+        line-height:1.36;letter-spacing:-.01em;max-width:none}
+
+.reply{margin:16px 0 0 -4px;position:relative;z-index:2}
+.reply .rule{height:1px;background:var(--ink);margin-bottom:9px}
+.reply .lab{font-family:var(--sans);font-size:var(--t4);display:block;margin-bottom:6px}
+.said{margin:0 0 5px;font-size:clamp(13px,.95vw,16px);line-height:1.7;max-width:30ch}
+.said.me{color:var(--ink);font-weight:500}
+.said.ai{color:var(--muted)}
+
+form{margin-top:10px;margin-left:2px;display:flex;align-items:center;gap:14px;
+     border-top:1px solid var(--ink);padding-top:8px;position:relative;z-index:2}
+input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);
+      font-family:var(--cjk);font-size:var(--t3);padding:2px 0}
+input::placeholder{color:var(--muted)}
+button{border:0;background:transparent;padding:0;cursor:pointer;
+       font-family:var(--sans);font-size:var(--t4);color:var(--ink)}
+button:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ===== 主题切换：右下角一枚极小字标，不占版面 =====
+   两套颜色全部来自已有变量（--paper/--ink/--muted），不新增色板。
+   difference 混合让字标在黑底/纸底上都能读，和画面左下那张反色卡片同法。 */
+.theme-toggle{
+  position:fixed;right:16px;bottom:12px;z-index:30;
+  display:inline-flex;gap:7px;align-items:baseline;
+  padding:2px 0;background:transparent;border:0;
+  font-family:var(--sans);font-size:var(--t4);line-height:1;
+  letter-spacing:.2em;color:var(--paper);cursor:pointer;
+  mix-blend-mode:difference;opacity:.62;
+  transition:opacity .18s ease;
+}
+/* 两套主题里「浅色」的那一个变量互为反相：difference 之后都落到高对比。 */
+body.dark .theme-toggle{color:var(--ink)}
+.theme-toggle:hover,.theme-toggle:focus-visible{opacity:1}
+.theme-toggle .k{opacity:.34}
+.theme-toggle .k.on{opacity:1}
+.theme-toggle .sep{opacity:.34}
+
+/* ===== 右：画面（60%，核心） ===== */
+.visual{position:relative;overflow:clip;background:#0d0d0d url("assets/slot-placeholder.jpg") center/cover no-repeat}
+.visual img,.visual canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+            filter:grayscale(1) contrast(1.1) brightness(.97)}
+.visual canvas{display:block;background:#0d0d0d}
+/* 人像层 = 透明底卡片：白字 + 橙红方块，不铺深底、不吃照片的双色套印。 */
+.visual #mpCanvas{background:transparent;filter:none;z-index:2}
+.visual .duo{position:absolute;inset:0;pointer-events:none;
+  background:var(--accent);mix-blend-mode:color;opacity:.45}
+.visual .dots{
+  position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+  background-image:radial-gradient(#000 1.5px,transparent 1.8px);
+  background-size:6px 6px;opacity:.6;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,transparent 22%);
+  mask-image:linear-gradient(to right,#000 0%,transparent 22%);
+}
+/* 复印层：WebGL 出的噪点 + 折痕 */
+#copier{position:fixed;inset:0;width:100%;height:100%;z-index:20;
+        pointer-events:none;mix-blend-mode:multiply}
+body.dark #copier{mix-blend-mode:screen}
+
+/* 反色卡片：压在照片左下，不越界到内容区 */
+.card{
+  position:absolute;left:22px;bottom:56px;z-index:5;
+  background:var(--paper);color:var(--ink);
+  padding:11px 15px 10px;transform:rotate(-3.2deg);
+  font-family:var(--sans);font-size:var(--t4);line-height:1.5;
+  mix-blend-mode:difference;
+}
+.card b{display:block;font-size:var(--t3);font-weight:600}
+.card span{display:block;opacity:.72;margin-top:3px}
+
+/* 窄屏仍保持 40/60 两栏，只把字阶与装饰收到栏内，避免文字压到画面区。
+   1600x1000 不触发；900x1600 触发。 */
+@media (max-width:1100px){
+  .content{padding:28px 24px 26px 34px}
+  .title{font-size:clamp(96px,14vw,190px)}
+  .statement{margin-top:28px;font-size:12px;width:16em}
+  .anchor{top:440px;font-size:96px}
+  .orb{left:auto;right:16px;top:56%;width:120px;height:120px}
+  .orb svg{width:250px;height:250px}
+  .side-en{display:none}
+  .card{left:14px;bottom:40px}
+}
+</style>
+</head>
+<body class="light">
+<script>
+/* 主题在首屏绘制前落位：默认就是纸色（与改动前一致），只有存过 dark 才切。
+   放在 body 开头，避免先画纸色再跳黑版。 */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('mirror-theme'); } catch (e) {}
+  if (t === 'dark') document.body.classList.add('dark');
+})();
+</script>
+
+<canvas id="copier" aria-hidden="true"></canvas>
+
+<div class="stage">
+  <section class="content">
+    <div class="wiring" aria-hidden="true">
+      <div class="vline"></div>
+      <div class="hline"></div>
+      <div class="ring"></div>
+      <div class="ellipse"></div>
+      <div class="box"></div>
+      <div class="hub"><div class="burst"></div></div>
+      <div class="orb" aria-hidden="true">
+        <div class="dot"></div>
+        <svg viewBox="0 0 320 320">
+          <defs><path id="arcp" d="M 30 160 A 130 130 0 0 1 290 160"/></defs>
+          <text class="arctext"><textPath href="#arcp" startOffset="50%" text-anchor="middle">ASK ONLY · 33 LANDMARKS</textPath></text>
+          <defs><path id="arcp2" d="M 32 160 Q 160 300 288 160"/></defs>
+          <text class="arctext"><textPath href="#arcp2" startOffset="50%" text-anchor="middle">MIRROR</textPath></text>
+          <defs><path id="arcp3" d="M 6 160 A 154 154 0 0 1 314 160"/></defs>
+          <text class="arctext big"><textPath href="#arcp3" startOffset="50%" text-anchor="middle">THE MIRROR DOES NOT ANSWER — IT ONLY ASKS</textPath></text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="top"><span>倒影 · 现场</span><span class="en">Mirror</span></div>
+    <span class="side-en" aria-hidden="true">Ask Only · 33 Landmarks</span>
+
+    <span class="anchor" aria-hidden="true">03</span>
+
+    <div class="title" role="heading" aria-level="1" aria-label="倒影">
+      <span class="knock" aria-hidden="true">倒影</span>
+      <span class="solid">倒影</span>
+    </div>
+
+    <p class="statement">An AI that only asks. It doesn't solve your problem — it shows you how the question was built.</p>
+
+    <section class="ask">
+      <div class="rule"></div>
+      <div class="head"></div>
+      <p class="q">站到镜前</p>
+    </section>
+
+    <section class="reply">
+      <div class="rule"></div>
+      <span class="lab">你说</span>
+    </section>
+
+    <form autocomplete="off">
+      <input type="text" maxlength="120" placeholder="说点什么" aria-label="回答">
+      <button type="submit">回答</button>
+    </form>
+  </section>
+
+  <figure class="visual" id="mpSlot" aria-label="实时人形画面">
+    <canvas id="mpPhoto" class="mirror-photo" width="960" height="1000" aria-hidden="true"></canvas>
+    <canvas id="mpCanvas" class="mirror-canvas" width="960" height="1000" aria-label="实时人形">实时人形画面（需要脚本）</canvas>
+    <div class="dots" aria-hidden="true"></div>
+    <div class="duo" aria-hidden="true"></div>
+    <div class="card"><b>Mask 与姿势</b><span>33 个关键点 · 实时</span></div>
+  </figure>
+</div>
+
+
+<script>
+/* 复印机层：颗粒 + 折痕 + 墨点，全屏一遍 fragment shader */
+(function () {
+  const cv = document.getElementById('copier');
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) { cv.style.display = 'none'; return; }
+
+  const VS = `
+    attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+
+  const FS = `
+    precision highp float;
+    uniform vec2  uRes;
+    uniform float uMode;      // 0 = 纸（multiply）, 1 = 墨（screen）
+
+    float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vn(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h21(i), h21(i + vec2(1,0)), u.x),
+                 mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), u.x), u.y);
+    }
+    float band(vec2 uv, vec2 a, vec2 b, float w){
+      vec2 pa = uv - a, ba = b - a;
+      float t = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+      float d = length(pa - ba * t);
+      float wob = (vn(uv * vec2(8.0, 140.0)) - 0.5) * 0.004;
+      return smoothstep(w, 0.0, abs(d + wob));
+    }
+
+    void main(){
+      vec2 uv = gl_FragCoord.xy / uRes;
+      vec2 p  = vec2(uv.x * (uRes.x / uRes.y), uv.y);
+
+      float grain  = vn(p * 1500.0);
+      float fiber  = vn(p * vec2(70.0, 260.0));
+      float blotch = vn(p * 3.5);
+      float speck  = step(0.9968, h21(floor(gl_FragCoord.xy)));
+
+      /* 三道折痕：一横两竖，位置故意不对称 */
+      float c1 = band(uv, vec2(-0.1, 0.33), vec2(1.1, 0.47), 0.0075);
+      float c2 = band(uv, vec2(0.235, -0.05), vec2(0.345, 1.05), 0.0055);
+      float c3 = band(uv, vec2(0.715, -0.05), vec2(0.640, 1.05), 0.0045);
+      float crease = max(c1, max(c2 * 0.85, c3 * 0.7));
+
+      float shade = crease * (0.35 + 0.65 * vn(p * vec2(26.0, 320.0)));
+      float hi    = crease * 0.12 * (1.0 - shade);
+
+      float dark = 0.052 * grain + 0.028 * fiber + 0.045 * blotch
+                 + 0.55 * speck + 0.18 * shade;
+
+      vec3 col = vec3(1.0) - vec3(dark) + vec3(hi);
+
+      if (uMode > 0.5) {                 /* 黑版：反相，交给 screen 混 */
+        col = vec3(dark * 0.85 + hi * 0.35);
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  function sh(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(s)); return null;
+    }
+    return s;
+  }
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) { cv.style.display = 'none'; return; }
+
+  const pr = gl.createProgram();
+  gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.style.display = 'none'; return; }
+  gl.useProgram(pr);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'a');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes  = gl.getUniformLocation(pr, 'uRes');
+  const uMode = gl.getUniformLocation(pr, 'uMode');
+
+  /* 折痕和颗粒是印刷痕迹，不随时间动；换主题/改尺寸时才重画一遍。 */
+  function draw() {
+    gl.uniform1f(uMode, document.body.classList.contains('dark') ? 1.0 : 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  let w0 = 0, h0 = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(innerWidth * dpr), h = Math.floor(innerHeight * dpr);
+    if (w === w0 && h === h0) return;
+    w0 = w; h0 = h;
+    cv.width = w; cv.height = h;
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uRes, w, h);
+    draw();                              /* 尺寸变了要重画 */
+  }
+  resize();
+  addEventListener('resize', resize);
+  /* 主题切换只换 uMode（multiply ↔ screen），同一帧重画由切换控件派发。 */
+  addEventListener('mirror:theme', draw);
+  draw();
+})();
+</script>
+
+<script>
+/* ============================================================
+   #mpSlot / 实时人形 / 接口
+   接口契约（站点侧按这个接）：
+     window.MIRROR.setFrame({landmarks, conf})  33 个归一化关键点（外部姿势）
+     window.MIRROR.captureFrame(maxSide)        当前取景帧的 JPEG dataURL
+     GET  /layout?box=x,y,w,h -> {pos, ask}     只改取景，不改 40/60
+     POST /api/ask {image,say,avoid,history} -> {ok,question}
+     POST /api/narrate {image} -> {ok,chars}    字块的词
+   画面分层：摄像头帧（cover+pos）→ 人形掩码条带 → 字块 → 外部姿势。
+   没有后端时：本地静态 layout + 内置示例问题，不发失败请求。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* MediaPipe/TFLite 把 "INFO: Created TensorFlow Lite ..." 这行信息用
+     console.error 打出来（上游 wasm 的已知行为）。只吞掉这一行 INFO，
+     其余 console.error 原样输出，避免把真正的报错一起盖掉。 */
+  const rawConsoleError = console.error.bind(console);
+  console.error = function (...args) {
+    if (typeof args[0] === 'string' && args[0].indexOf('INFO: Created TensorFlow Lite') === 0) return;
+    rawConsoleError.apply(console, args);
+  };
+
+  const slot = document.getElementById('mpSlot');
+  const canvas = document.getElementById('mpCanvas'); // 人像层：透明底卡片
+  const photoCanvas = document.getElementById('mpPhoto'); // 底：摄像头帧
+  if (!slot || !canvas || !photoCanvas) return;
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+
+  /* 摄像头帧仍画在不透明的底板上（照片/姿势/取景都在这里）。 */
+  let ctx = null;
+  try {
+    ctx = photoCanvas.getContext('2d', { alpha: false, desynchronized: true });
+  } catch (e) {
+    ctx = null;
+  }
+
+  /* 人像层单独一块 canvas，alpha:true —— 导出即透明底卡片。 */
+  let figCtx = null;
+  try {
+    figCtx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+  } catch (e) {
+    figCtx = null;
+  }
+
+  /* 2D 不可用时退回 <img>，保证画面区仍有照片。 */
+  if (!ctx || !figCtx) {
+    canvas.remove();
+    photoCanvas.remove();
+    const img = document.createElement('img');
+    img.src = 'assets/slot-placeholder.jpg';
+    img.alt = '现场画面占位';
+    slot.prepend(img);
+    return;
+  }
+
+  /* ---------- 取景状态：pos 只移动画面内部，不参与静态布局 ---------- */
+  const pos = { x: 0.5, y: 0.5 };
+  const poster = new Image();
+  poster.decoding = 'async';
+  poster.src = 'assets/slot-placeholder.jpg';
+  let posterReady = false;
+  poster.addEventListener('load', () => {
+    posterReady = true;
+    paint(performance.now());
+  });
+  poster.addEventListener('error', () => {
+    posterReady = false;
+    paint(performance.now());
+  });
+
+  function applyLayout(data) {
+    if (!data || typeof data !== 'object') return;
+    let p = data.pos;
+    if (p === undefined) p = data.mode;
+    if (typeof p === 'string') {
+      const map = {
+        center: [0.5, 0.5], auto: [0.5, 0.5],
+        left: [0.15, 0.5], right: [0.85, 0.5],
+        near: [0.5, 0.15], far: [0.5, 0.85],
+        top: [0.5, 0.15], bottom: [0.5, 0.85]
+      };
+      if (map[p]) {
+        pos.x = map[p][0];
+        pos.y = map[p][1];
+      }
+    } else if (Array.isArray(p)) {
+      pos.x = num(p[0], 0.5);
+      pos.y = num(p[1], 0.5);
+    } else if (typeof p === 'number') {
+      pos.x = num(p, 0.5);
+    } else if (p && typeof p === 'object') {
+      pos.x = num(p.x, 0.5);
+      pos.y = num(p.y, 0.5);
+    }
+    pos.x = clamp(pos.x, 0, 1);
+    pos.y = clamp(pos.y, 0, 1);
+    try {
+      window.dispatchEvent(new CustomEvent('mirror:layout', { detail: data }));
+    } catch (e) {
+      /* 老浏览器没有 CustomEvent 构造器时，只应用 pos。 */
+    }
+  }
+
+  async function loadLayout() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('layout') === 'off') return;
+    try {
+      let url;
+      if (window.MIRROR_LAYOUT_URL) url = new URL(window.MIRROR_LAYOUT_URL, document.baseURI);
+      else if (q.get('layout')) url = new URL(q.get('layout'), document.baseURI);
+      else url = new URL('layout', document.baseURI);
+      const r = await fetch(url.href, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!r.ok) return;
+      applyLayout(await r.json());
+    } catch (e) {
+      /* 断网 / file:// / 后端缺失：保留 center，不打印错误。 */
+    }
+  }
+
+  /* ---------- 摄像头：帧先铺满 #mpCanvas，掩码与字块再叠在人物上 ---------- */
+  /* 视频不插进版式，只做 drawImage 的源，所以 40/60 与取景框都不受影响。 */
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.muted = true;
+  video.autoplay = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('aria-hidden', 'true');
+  video.style.cssText =
+    'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(video);
+
+  const GLYPH_POOL = '倒影人物拼贴组件合成实时轮廓光影在字里绕开';
+  const state = {
+    cam: false, camError: '', segError: '',
+    mask: false, coverage: 0, glyphs: 0, box: null,
+    chars: GLYPH_POOL, narrateOk: false, narrateReason: 'pending', narrateCount: 0
+  };
+  let cameraStream = null;
+  let segmenter = null;
+  let segCanvas = null;
+  let segCtx = null;
+  let grid = null;          // {a:Uint8Array, w, h} 0..255 人形占用
+  let motionScore = 0;      // 全画面变化率 0..1（掩码差分），重问判定用
+  let motionPrev = null;    // 上一帧掩码
+  let subjectBox = null;    // 归一化人物 bbox（画布坐标）
+  let glyphChars = GLYPH_POOL;
+  let glyphOffset = 0;       // 问答后整体错位 => 整片字换一遍
+  let glyphPhrases = null;   // 服务端返回的短语；按区域分配，词才读得出来
+  let glyphFrames = 0;       // 帧计数，用来把"换字"放慢
+  /* 换字周期（毫秒，按时间算、不受帧率影响）：默认 900ms 换一位；?ms=400 更快，?ms=1600 更慢 */
+  const GLYPH_MS = (() => {
+    const q = new URLSearchParams(location.search);
+    const v = Number(q.get('ms'));
+    if (Number.isFinite(v) && v >= 60) return Math.min(4000, Math.round(v));
+    const c = Number(q.get('churn'));           // 兼容旧参数：churn 帧数 × 16.7ms
+    if (Number.isFinite(c) && c >= 1) return Math.min(4000, Math.round(c * 16.7));
+    return 900;
+  })();
+  let lastSay = '', lastQ = '';
+  let hasBackend = false;
+  let lastSegAt = 0, lastColorAt = 0, lastLayoutAt = 0, lastNarrateAt = 0;
+  let narrateBusy = false;
+
+  /* /layout 由真后端返回 static:false 时，才发 /api/narrate 与 /api/ask。 */
+  window.addEventListener('mirror:layout', (e) => {
+    const d = e.detail || {};
+    if (!d.static && d.ask !== false) hasBackend = true;
+  });
+
+  /* 视频帧的 cover 裁切：和照片一样按 #mpSlot 的尺寸 + pos 取景。 */
+  function cameraRect() {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    const s = Math.max(W / vw, H / vh);
+    const dw = vw * s, dh = vh * s;
+    return { dx: (W - dw) * pos.x, dy: (H - dh) * pos.y, dw, dh, vw, vh };
+  }
+
+  /* 画布上看到的那一块，对应视频里的哪一块（供 captureFrame / 分割复用）。 */
+  function cropSource(cam) {
+    return {
+      sx: (-cam.dx / cam.dw) * cam.vw,
+      sy: (-cam.dy / cam.dh) * cam.vh,
+      sw: (W / cam.dw) * cam.vw,
+      sh: (H / cam.dh) * cam.vh
+    };
+  }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      state.camError = 'getUserMedia unavailable';
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      video.srcObject = cameraStream;
+      await new Promise((resolve) => {
+        if (video.readyState >= 2 && video.videoWidth) return resolve();
+        const done = () => resolve();
+        video.addEventListener('loadedmetadata', done, { once: true });
+        setTimeout(done, 3000);
+      });
+      try { await video.play(); } catch (e) { /* autoplay 被拒绝时仍可能已有帧 */ }
+      state.cam = !!video.videoWidth;
+      if (!state.cam) state.camError = 'camera has no frame';
+    } catch (e) {
+      state.cam = false;
+      state.camError = String((e && e.message) || e);
+    }
+  }
+
+  /* 分割器起不来就重试（现场第一次加载 wasm 常失败，重试一次基本就好）。 */
+  const segBadge = document.querySelector('#mpSlot .card span');
+  const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+  let lastDbgAt = 0;
+  function debugBadge(now) {
+    if (!DEBUG || !segBadge || now - lastDbgAt < 500) return;
+    lastDbgAt = now;
+    const e = state.segError ? ' ERR:' + String(state.segError).slice(0, 20) : '';
+    segBadge.textContent = 'seg:' + (segmenter ? 1 : 0) + ' mask:' + (state.mask ? 1 : 0) +
+      ' cov:' + Math.round((state.coverage || 0) * 100) + '% g:' + (state.glyphs || 0) + e;
+  }
+  async function startSegmenterWithRetry(tries = 3) {
+    for (let i = 0; i < tries; i++) {
+      await startSegmenter();
+      if (segmenter) {
+        if (segBadge) segBadge.textContent = '33 个关键点 · 实时';
+        return;
+      }
+      if (segBadge) segBadge.textContent = '分割未就绪 · 重试 ' + (i + 1) + '/' + tries;
+      console.warn('[mirror] segmenter 启动失败，第 ' + (i + 1) + ' 次：' + state.segError);
+      await new Promise((r) => setTimeout(r, 1200 * (i + 1)));
+    }
+    console.error('[mirror] segmenter 三次都失败：' + state.segError);
+    if (segBadge) segBadge.textContent = '分割失败 · ' + String(state.segError).slice(0, 28);
+  }
+
+  /* ---------- MediaPipe Selfie Segmentation：人形掩码 ---------- */
+  async function startSegmenter() {
+    try {
+      const mod = await import(new URL('mediapipe/vision_bundle.mjs', location.href).href);
+      const vision = await mod.FilesetResolver.forVisionTasks(
+        new URL('mediapipe/', location.href).href
+      );
+      segmenter = await mod.ImageSegmenter.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: new URL('mediapipe/selfie_segmenter.tflite', location.href).href,
+          delegate: 'CPU'
+        },
+        runningMode: 'VIDEO',
+        outputCategoryMask: false,
+        outputConfidenceMasks: true
+      });
+      state.segError = '';
+    } catch (e) {
+      segmenter = null;
+      state.segError = String((e && e.message) || e);
+    }
+  }
+
+  const GW = 96;
+
+  function solveMask(now) {
+    if (!segmenter || !state.cam || video.readyState < 2) return;
+    if (now - lastSegAt < 90) return;
+    lastSegAt = now;
+    const cam = cameraRect();
+    if (!cam) return;
+    const crop = cropSource(cam);
+    const gh = Math.max(24, Math.min(160, Math.round(GW * (H / W))));
+    const sw = 192, sh = Math.max(24, Math.round(sw * (H / W)));
+    if (!segCanvas) {
+      segCanvas = document.createElement('canvas');
+      segCtx = segCanvas.getContext('2d', { alpha: false });
+    }
+    if (segCanvas.width !== sw || segCanvas.height !== sh) {
+      segCanvas.width = sw;
+      segCanvas.height = sh;
+    }
+    segCtx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, sw, sh);
+    let result = null;
+    try {
+      result = segmenter.segmentForVideo(segCanvas, Math.max(1, Math.round(now)));
+      const m = result.confidenceMasks && result.confidenceMasks[0];
+      if (!m) return;
+      const mw = m.width, mh = m.height;
+      const src = m.getAsFloat32Array();
+      const a = new Uint8Array(GW * gh);
+      for (let gy = 0; gy < gh; gy++) {
+        const my = Math.min(mh - 1, Math.max(0, Math.floor(((gy + 0.5) / gh) * mh)));
+        const row = my * mw;
+        for (let gx = 0; gx < GW; gx++) {
+          const mx = Math.min(mw - 1, Math.max(0, Math.floor(((gx + 0.5) / GW) * mw)));
+          const p = src[row + mx];
+          a[gy * GW + gx] = p >= 0.5 ? 255 : Math.round(p * 255 * 0.45);
+        }
+      }
+      /* 全画面变化率：只看掩码整体变了多少，用于「动得太厉害就重问」。 */
+      if (motionPrev && motionPrev.length === a.length) {
+        let dsum = 0;
+        for (let k = 0; k < a.length; k++) dsum += Math.abs(a[k] - motionPrev[k]);
+        const avg = dsum / a.length / 255;
+        motionScore = motionScore * 0.8 + Math.min(1, avg * 3) * 0.2;
+      }
+      motionPrev = a.slice();
+      grid = { a, w: GW, h: gh };
+      state.mask = true;
+      updateSubjectBox();
+    } catch (e) {
+      if (!state.segError) state.segError = String((e && e.message) || e);
+    } finally {
+      if (result && result.close) result.close();
+    }
+  }
+
+  function updateSubjectBox() {
+    if (!grid) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, occ = 0;
+    for (let gy = 0; gy < grid.h; gy++) {
+      const row = gy * grid.w;
+      for (let gx = 0; gx < grid.w; gx++) {
+        if (grid.a[row + gx] < 128) continue;
+        occ += 1;
+        if (gx < x0) x0 = gx;
+        if (gx > x1) x1 = gx;
+        if (gy < y0) y0 = gy;
+        if (gy > y1) y1 = gy;
+      }
+    }
+    state.coverage = occ / (grid.w * grid.h);
+    if (x1 < x0 || y1 < y0) return;
+    const raw = {
+      x: x0 / grid.w, y: y0 / grid.h,
+      w: (x1 - x0 + 1) / grid.w, h: (y1 - y0 + 1) / grid.h
+    };
+    if (raw.w < 0.03 || raw.h < 0.03) return;
+    const t = subjectBox ? 0.35 : 1;
+    subjectBox = subjectBox
+      ? {
+          x: subjectBox.x + (raw.x - subjectBox.x) * t,
+          y: subjectBox.y + (raw.y - subjectBox.y) * t,
+          w: subjectBox.w + (raw.w - subjectBox.w) * t,
+          h: subjectBox.h + (raw.h - subjectBox.h) * t
+        }
+      : raw;
+    state.box = subjectBox;
+  }
+
+  /* 取景：把量到的人物框送回后端，由后端决定 pos（后端缺席则保持 center）。 */
+  function askLayout(now) {
+    if (!subjectBox || !hasBackend || now - lastLayoutAt < 2000) return;
+    lastLayoutAt = now;
+    let url;
+    if (window.MIRROR_LAYOUT_URL) url = new URL(window.MIRROR_LAYOUT_URL, document.baseURI);
+    else url = new URL('layout', document.baseURI);
+    url.searchParams.set(
+      'box',
+      [subjectBox.x, subjectBox.y, subjectBox.w, subjectBox.h].map((v) => v.toFixed(3)).join(',')
+    );
+    fetch(url.href, { cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) applyLayout(d); })
+      .catch(() => { /* 后端缺席：保持当前取景 */ });
+  }
+
+  /* 低分辨率取色：字块按人物局部明度选墨色/纸色。 */
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = 48;
+  colorCanvas.height = 60;
+  const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+  let colorData = null;
+
+  function refreshColor() {
+    if (!state.cam || video.readyState < 2) { colorData = null; return; }
+    const cam = cameraRect();
+    if (!cam) return;
+    const crop = cropSource(cam);
+    colorCtx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, 48, 60);
+    colorData = colorCtx.getImageData(0, 0, 48, 60).data;
+  }
+
+  function sampleLum(x, y) {
+    if (!colorData) return 0.5;
+    const px = Math.max(0, Math.min(47, Math.floor((x / Math.max(1, W)) * 48)));
+    const py = Math.max(0, Math.min(59, Math.floor((y / Math.max(1, H)) * 60)));
+    const i = (py * 48 + px) * 4;
+    return (colorData[i] * 0.299 + colorData[i + 1] * 0.587 + colorData[i + 2] * 0.114) / 255;
+  }
+
+  /* ---------- 字块：/api/narrate 的词，轮转铺进人物 bbox ---------- */
+  async function narrateTick(now, ctx) {
+    if (!state.cam || !hasBackend || narrateBusy || video.readyState < 2) return;
+    if (now - lastNarrateAt < 5000) return;
+    lastNarrateAt = now;
+    const image = captureFrame(512);
+    if (!image) return;
+    narrateBusy = true;
+    state.narrateCount += 1;
+    try {
+      const r = await fetch(new URL('api/narrate', location.href).href, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ctx ? { image, context: ctx } : { image })
+      });
+      const d = await r.json();
+      if (d && d.ok && typeof d.chars === 'string' && d.chars) {
+        glyphChars = d.chars;
+        if (Array.isArray(d.phrases) && d.phrases.length) {
+          glyphPhrases = d.phrases.map((x) => String(x || '').trim()).filter(Boolean);
+        }
+        state.chars = d.chars;
+        state.narrateOk = true;
+        state.narrateReason = '';
+      } else if (d) {
+        state.narrateOk = false;
+        state.narrateReason = String(d.reason || 'rejected');
+      }
+    } catch (e) {
+      /* 后端拒绝时保留上一次的词，画面不能清空 */
+      state.narrateOk = false;
+      state.narrateReason = String((e && e.message) || e);
+    } finally {
+      narrateBusy = false;
+    }
+  }
+
+  /* ---------- 画布尺寸：铺满 #mpSlot，绝对定位，不撑开布局 ---------- */
+  let W = 1, H = 1, dpr = 1;
+
+  function fit() {
+    const r = slot.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    if (photoCanvas.width !== cw || photoCanvas.height !== ch) {
+      photoCanvas.width = cw;
+      photoCanvas.height = ch;
+    }
+    paint(performance.now());
+  }
+
+  function coverRect() {
+    const iw = posterReady ? poster.naturalWidth : 1200;
+    const ih = posterReady ? poster.naturalHeight : 1500;
+    const s = Math.max(W / iw, H / ih);
+    const dw = iw * s, dh = ih * s;
+    return {
+      dx: (W - dw) * pos.x,
+      dy: (H - dh) * pos.y,
+      dw,
+      dh
+    };
+  }
+
+  /* ---------- 33 点人形 ---------- */
+  const IDLE = new Array(33);
+  (function buildIdle() {
+    const set = (i, x, y) => { IDLE[i] = [x, y]; };
+    set(0, 0.500, 0.145);
+    set(1, 0.485, 0.128); set(2, 0.478, 0.122); set(3, 0.471, 0.116);
+    set(4, 0.515, 0.128); set(5, 0.522, 0.122); set(6, 0.529, 0.116);
+    set(7, 0.455, 0.145); set(8, 0.545, 0.145);
+    set(9, 0.492, 0.175); set(10, 0.508, 0.175);
+    set(11, 0.425, 0.255); set(12, 0.575, 0.255);
+    set(13, 0.405, 0.375); set(14, 0.595, 0.375);
+    set(15, 0.395, 0.485); set(16, 0.605, 0.485);
+    set(17, 0.385, 0.535); set(18, 0.615, 0.535);
+    set(19, 0.380, 0.525); set(20, 0.620, 0.525);
+    set(21, 0.375, 0.512); set(22, 0.625, 0.512);
+    set(23, 0.462, 0.535); set(24, 0.538, 0.535);
+    set(25, 0.458, 0.705); set(26, 0.542, 0.705);
+    set(27, 0.455, 0.875); set(28, 0.545, 0.875);
+    set(29, 0.448, 0.905); set(30, 0.552, 0.905);
+    set(31, 0.438, 0.930); set(32, 0.562, 0.930);
+  })();
+
+  function idlePose(now) {
+    const sway = Math.sin(now * 0.00055) * 0.006;
+    const breath = Math.sin(now * 0.0016) * 0.004;
+    return IDLE.map((p, i) => {
+      let x = p[0] + sway;
+      let y = p[1];
+      if (i <= 10) y += breath * 0.7;
+      if (i === 11 || i === 12) y += breath;
+      if (i === 15 || i === 16) y += breath * 0.5;
+      return { x, y, visibility: 1 };
+    });
+  }
+
+  const SEGMENTS = [
+    [11, 13], [13, 15], [12, 14], [14, 16],
+    [11, 23], [12, 24], [23, 25], [25, 27],
+    [24, 26], [26, 28], [27, 29], [28, 30],
+    [29, 31], [30, 32], [11, 12], [23, 24],
+    [15, 17], [15, 19], [15, 21],
+    [16, 18], [16, 20], [16, 22]
+  ];
+
+  function drawPose(pts, conf) {
+    /* 外部 landmarks 是相对摄像头整帧的；有摄像头时按同一张 cover 图映射，
+       没有摄像头才退回照片的取景矩形。 */
+    const rect = (state.cam && cameraRect()) || coverRect();
+    const at = (i) => {
+      const p = pts[i] || { x: 0.5, y: 0.5 };
+      return [rect.dx + p.x * rect.dw, rect.dy + p.y * rect.dh];
+    };
+    const a = clamp(conf, 0, 1);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    /* 躯干：肩—胯的软填充 */
+    const sL = at(11), sR = at(12), hL = at(23), hR = at(24);
+    ctx.beginPath();
+    ctx.moveTo(sL[0], sL[1]);
+    ctx.lineTo(sR[0], sR[1]);
+    ctx.lineTo(hR[0], hR[1]);
+    ctx.lineTo(hL[0], hL[1]);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(243,238,227,' + (0.05 + 0.09 * a).toFixed(3) + ')';
+    ctx.fill();
+
+    /* 四肢：半透明粗线，保留照片底 */
+    ctx.strokeStyle = 'rgba(243,238,227,' + (0.06 + 0.20 * a).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(7, Math.min(W, H) * 0.052);
+    for (const seg of SEGMENTS) {
+      const p = at(seg[0]), q = at(seg[1]);
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(q[0], q[1]);
+      ctx.stroke();
+    }
+
+    /* 头：以鼻尖为心，半径取两耳距离 */
+    const nose = at(0), earL = at(7), earR = at(8);
+    const r = Math.max(10, Math.hypot(earR[0] - earL[0], earR[1] - earL[1]) * 0.95);
+    ctx.beginPath();
+    ctx.arc(nose[0], nose[1], r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(243,238,227,' + (0.04 + 0.10 * a).toFixed(3) + ')';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(243,238,227,' + (0.18 + 0.45 * a).toFixed(3) + ')';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+
+    /* 33 个关键点：小点，不抢照片 */
+    ctx.save();
+    ctx.fillStyle = 'rgba(243,238,227,' + (0.22 + 0.42 * a).toFixed(3) + ')';
+    for (let i = 0; i < 33; i += 1) {
+      const p = at(i);
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 1.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 人形掩码：每一条占用带铺在人物身上 ---------- */
+  const MASK_ROWS = 44;
+  /* 人像层三色：白字、橙红方块、白色淡条带。不再按局部明度做双色套印。 */
+  const GLYPH_INK = 'rgba(255,255,255,';
+  const CHIP_INK = 'rgba(217,84,30,'; // = --accent #D9541E
+  const BAR_INK = 'rgba(255,255,255,0.13)';
+
+  function drawMaskBars(c) {
+    if (!grid || !c) return;
+    const rowH = H / MASK_ROWS;
+    c.save();
+    c.fillStyle = BAR_INK;
+    for (let r = 0; r < MASK_ROWS; r++) {
+      const gy = Math.min(grid.h - 1, Math.floor(((r + 0.5) / MASK_ROWS) * grid.h));
+      const row = gy * grid.w;
+      let start = -1;
+      for (let gx = 0; gx <= grid.w; gx++) {
+        const on = gx < grid.w && grid.a[row + gx] >= 128;
+        if (on && start < 0) start = gx;
+        if (!on && start >= 0) {
+          const x0 = (start / grid.w) * W;
+          const x1 = (gx / grid.w) * W;
+          start = -1;
+          if (x1 - x0 >= 6) c.fillRect(x0, r * rowH, x1 - x0, rowH * 0.86);
+        }
+      }
+    }
+    c.restore();
+  }
+
+  /* 一次问答之后：整片字重排，并带着这轮对话重新取词。 */
+  function resampleFromQA(say, q) {
+    lastSay = say || '';
+    lastQ = q || '';
+    glyphOffset += 37;   // 让整片字错位重排（主循环仍按 shown 递增）
+    lastNarrateAt = -1e9;          // 绕过 5s 节流
+    narrateTick(performance.now(), { say: lastSay, question: lastQ });
+  }
+
+  /* ---------- 字块：固定槽位 + 掩码占用判定，词来自 /api/narrate ---------- */
+  const G_COLS = 18;
+  const G_ROWS = 29;
+  /* 字形密度：1 = 全部槽位；0.6 = 保留 60%。默认 0.6，?density=0.5/0.7 可对比。 */
+  const GLYPH_DENSITY = (() => {
+    const q = new URLSearchParams(location.search);
+    const raw = q.get('density');
+    const v = raw === null || raw === '' ? NaN : Number(raw);
+    return Number.isFinite(v) ? Math.min(1, Math.max(0.2, v)) : 0.34;
+  })();
+  /* 字号对比：smin/smax 控制"最小/最大"字号相对 base 的倍数，?smin=0.4&smax=1.8 可对比。 */
+  const GLYPH_SIZE = (() => {
+    const q = new URLSearchParams(location.search);
+    const num = (k, d) => { const v = Number(q.get(k)); return Number.isFinite(v) && q.get(k) !== null && q.get(k) !== '' ? v : d; };
+    const lo = Math.min(2.5, Math.max(0.2, num('smin', 0.43)));
+    const hi = Math.min(3.0, Math.max(lo + 0.1, num('smax', 1.13)));
+    return { lo, hi };
+  })();
+  /* 占用阈值：低于它的槽位不出字。?occ=0.15 更密，?occ=0.4 更净。 */
+  const OCC_MIN = (() => {
+    const v = Number(new URLSearchParams(location.search).get('occ'));
+    return Number.isFinite(v) && v > 0 ? Math.min(0.9, Math.max(0.05, v)) : 0.22;
+  })();
+  function hash01(n) {
+    const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+  /* 每槽位的占用做时域平滑（0.18 的 EMA）并带迟滞，避免掩码噪声导致字号/透明度逐帧跳。 */
+  const slotOcc = new Float32Array(G_COLS * G_ROWS);
+  const slotOn = new Uint8Array(G_COLS * G_ROWS);
+
+  const G_SLOTS = (function buildSlots() {
+    const out = [];
+    for (let i = 0; i < G_COLS * G_ROWS; i++) {
+      const c = i % G_COLS;
+      const r = (i / G_COLS) | 0;
+      out.push({
+        u: (c + 0.5 + (hash01(i * 2 + 1) - 0.5) * 0.7) / G_COLS,
+        v: (r + 0.5 + (hash01(i * 2 + 2) - 0.5) * 0.7) / G_ROWS,
+        jitter: (hash01(i * 5 + 3) - 0.5) * 12,
+        chip: i % 7 === 3
+      });
+    }
+    return out;
+  })();
+
+  function occupancyAt(u, v) {
+    if (!grid) return 0;
+    const cx = Math.max(0, Math.min(grid.w - 1, Math.floor(u * grid.w)));
+    const cy = Math.max(0, Math.min(grid.h - 1, Math.floor(v * grid.h)));
+    let sum = 0, n = 0;
+    for (let dy = -2; dy <= 2; dy++) {
+      const gy = cy + dy;
+      if (gy < 0 || gy >= grid.h) continue;
+      const row = gy * grid.w;
+      for (let dx = -2; dx <= 2; dx++) {
+        const gx = cx + dx;
+        if (gx < 0 || gx >= grid.w) continue;
+        n += 1;
+        if (grid.a[row + gx] >= 128) sum += 1;
+      }
+    }
+    return n ? sum / n : 0;
+  }
+
+  /* 区域化取字：把人形按 2×3 切成 6 块，每块摊一个短语，
+     块内字慢慢轮转 —— 同一张图上字不再是随机撒的，而是"一块一块的词"。 */
+  /* 字号总体倍数：?scale=3 三倍，?scale=1.5 收敛。 */
+  const GLYPH_SCALE = (() => {
+    const v = Number(new URLSearchParams(location.search).get('scale'));
+    return Number.isFinite(v) && v > 0 ? Math.min(4, Math.max(0.5, v)) : 2.6;
+  })();
+  const REG_COLS = 2;
+  const REG_ROWS = 3;
+  function structuredChar(u, v, slotIdx, step) {
+    const list = glyphPhrases && glyphPhrases.length ? glyphPhrases : null;
+    if (!list) return glyphChars[(slotIdx + step + glyphOffset) % glyphChars.length];
+    const su = subjectBox ? (u - subjectBox.x) / Math.max(1e-6, subjectBox.w) : 0.5;
+    const sv = subjectBox ? (v - subjectBox.y) / Math.max(1e-6, subjectBox.h) : 0.5;
+    const rc = Math.min(REG_COLS - 1, Math.max(0, Math.floor(su * REG_COLS)));
+    const rr = Math.min(REG_ROWS - 1, Math.max(0, Math.floor(sv * REG_ROWS)));
+    /* 每个区域不是拿一个短语，而是把相邻三个短语接起来 —— 字池更长，
+       同一区域里不会三行都是“黑黑黑”，读起来像一句碎话。 */
+    const base = (rr * REG_COLS + rc + glyphOffset) % list.length;
+    const text = list[base] + list[(base + 1) % list.length] + list[(base + 2) % list.length];
+    return text[(slotIdx + step) % text.length];
+  }
+
+  function drawGlyphBlocks(c) {
+    if (!grid || !subjectBox || !c) return;
+    const fit = Math.max(0.55, Math.min(1.35, (subjectBox.h * H) / 1200));
+    /* 字块越多，单个字越小：保持总墨量稳定，否则 400 多块会糊成一团。 */
+    const estCount = Math.max(60, G_SLOTS.length * GLYPH_DENSITY * (state.coverage || 0.45));
+    const densityScale = Math.min(1.35, Math.max(0.45, Math.sqrt(190 / estCount)));
+    const base = Math.max(10, Math.min(W, H) * 0.028) * fit * densityScale;
+    let shown = 0;
+    const tNow = performance.now();
+    /* 字内容按"时间"推进，不跟帧率：默认 0.9 秒挪一位，位置不动。 */
+    const glyphStep = Math.floor(tNow / GLYPH_MS);
+    c.save();
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (let i = 0; i < G_SLOTS.length; i++) {
+      /* 密度抽样：确定性哈希决定留/弃，剩余槽位的间距与字尺寸不变。 */
+      if (hash01(i * 13 + 7) > GLYPH_DENSITY) continue;
+      const s = G_SLOTS[i];
+      const u = subjectBox.x + s.u * subjectBox.w;
+      const v = subjectBox.y + s.v * subjectBox.h;
+      const raw = occupancyAt(u, v);
+      /* 时域平滑：raw 抖一点不跟，持续变了才跟上。 */
+      slotOcc[i] = slotOcc[i] ? slotOcc[i] + (raw - slotOcc[i]) * 0.10 : raw;
+      const occ = slotOcc[i];
+      /* 迟滞：开着的槽位掉到 0.7 倍阈值才关，避免边缘忽隐忽现。 */
+      const on = slotOn[i] ? occ >= OCC_MIN * 0.7 : occ >= OCC_MIN;
+      slotOn[i] = on ? 1 : 0;
+      if (!on) continue;
+      const x = u * W;
+      const y = v * H;
+      /* 方块不排在格子正中：给一个确定性的随机位移，移出人形就不画。 */
+      let px = x, py = y;
+      if (s.chip) {
+        px = x + (hash01(i * 7 + 1) - 0.5) * 0.55 * base;
+        py = y + (hash01(i * 11 + 3) - 0.5) * 0.55 * base;
+        if (occupancyAt(px / W, py / H) < OCC_MIN) continue;
+      }
+      const sLo = GLYPH_SIZE.lo * GLYPH_SCALE;
+      const sHi = GLYPH_SIZE.hi * GLYPH_SCALE;
+      const size = base * (sLo + (sHi - sLo) * hash01(i * 17 + 5)) * (0.92 + 0.16 * Math.min(1, occ));
+      const aRaw = (occ - OCC_MIN) / Math.max(0.12, 1 - OCC_MIN);
+      const alpha = (0.28 + Math.min(1, Math.max(0, aRaw)) * 0.65).toFixed(3);
+      c.save();
+      c.translate(px, py);
+      c.rotate((s.jitter * 0.5 * Math.PI) / 180);
+      if (s.chip) {
+        /* 第二层：橙红方块。用原始占用（不平滑），并带一个很慢的呼吸，
+           这样它仍然跟着画面亮灭、不会像被钉住。 */
+        const breathe = 1 + 0.04 * Math.sin(tNow / 1400 + i * 0.7);
+        const csize = base * (GLYPH_SIZE.lo + 0.07 * hash01(i * 5 + 9)) * breathe;
+        c.fillStyle = CHIP_INK + alpha + ')';
+        c.fillRect(-csize / 2, -csize / 2, csize, csize);
+      } else {
+        const ch = structuredChar(u, v, i, glyphStep);
+        c.font = '600 ' + size.toFixed(1) + 'px "Noto Sans SC","Noto Sans CJK SC",sans-serif';
+        c.fillStyle = GLYPH_INK + alpha + ')';
+        c.fillText(ch, 0, 0);
+      }
+      c.restore();
+      shown += 1;
+    }
+    c.restore();
+    state.glyphs = shown;
+  }
+
+  /* ---------- 交给 /api/ask 与 /api/narrate 的当前帧（不含叠加层） ---------- */
+  const shotCanvas = document.createElement('canvas');
+
+  function captureFrame(maxSide) {
+    const side = maxSide || 512;
+    if (state.cam && video.videoWidth) {
+      const cam = cameraRect();
+      if (!cam) return '';
+      const crop = cropSource(cam);
+      const scale = Math.min(1, side / Math.max(crop.sw, crop.sh));
+      shotCanvas.width = Math.max(1, Math.round(crop.sw * scale));
+      shotCanvas.height = Math.max(1, Math.round(crop.sh * scale));
+      const c = shotCanvas.getContext('2d', { alpha: false });
+      c.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, shotCanvas.width, shotCanvas.height);
+      return shotCanvas.toDataURL('image/jpeg', 0.72);
+    }
+    if (posterReady && poster.naturalWidth) {
+      const iw = poster.naturalWidth, ih = poster.naturalHeight;
+      const s = Math.max(W / iw, H / ih);
+      const dw = iw * s, dh = ih * s;
+      const dx = (W - dw) * pos.x, dy = (H - dh) * pos.y;
+      const sx = -dx / s, sy = -dy / s, sw = W / s, sh = H / s;
+      const scale = Math.min(1, side / Math.max(sw, sh));
+      shotCanvas.width = Math.max(1, Math.round(sw * scale));
+      shotCanvas.height = Math.max(1, Math.round(sh * scale));
+      const c = shotCanvas.getContext('2d', { alpha: false });
+      c.drawImage(poster, sx, sy, sw, sh, 0, 0, shotCanvas.width, shotCanvas.height);
+      return shotCanvas.toDataURL('image/jpeg', 0.72);
+    }
+    return '';
+  }
+
+  function paint(now) {
+    if (!ctx || !figCtx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, W, H);
+
+    /* 人像层每帧先清成透明，再只画白字 + 橙红方块。 */
+    figCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    figCtx.clearRect(0, 0, W, H);
+
+    let liveCam = false;
+    if (state.cam) {
+      const cam = cameraRect();
+      if (cam) {
+        ctx.drawImage(
+          video, 0, 0, video.videoWidth, video.videoHeight,
+          cam.dx, cam.dy, cam.dw, cam.dh
+        );
+        liveCam = true;
+      }
+    }
+
+    if (!liveCam) {
+      const rect = coverRect();
+      if (posterReady) {
+        ctx.drawImage(poster, rect.dx, rect.dy, rect.dw, rect.dh);
+      } else {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.36, 0, W * 0.5, H * 0.36, Math.max(W, H) * 0.8);
+        g.addColorStop(0, '#262626');
+        g.addColorStop(1, '#0d0d0d');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    if (liveCam) {
+      drawMaskBars(figCtx);
+      drawGlyphBlocks(figCtx);
+    }
+
+    /* 外部姿势帧（第三方 pose 管线）只在真有帧时叠；没有摄像头时才用 idle 骨架。 */
+    const live = external.pts && now - external.at < 1200;
+    if (live) drawPose(external.pts, external.conf);
+    else if (!liveCam && !state.mask) drawPose(idlePose(now), 0.85);
+  }
+
+  /* ---------- 外部实时帧入口 ---------- */
+  const external = { pts: null, conf: 0.9, at: 0 };
+
+  function normalizePoint(p) {
+    if (!p) return null;
+    if (Array.isArray(p)) return { x: num(p[0], 0.5), y: num(p[1], 0.5) };
+    if (typeof p === 'object') return { x: num(p.x, 0.5), y: num(p.y, 0.5) };
+    return null;
+  }
+
+  window.MIRROR = Object.assign(window.MIRROR || {}, {
+    setFrame(frame) {
+      if (!frame || !Array.isArray(frame.landmarks) || frame.landmarks.length < 33) return false;
+      const pts = frame.landmarks.slice(0, 33).map(normalizePoint);
+      if (pts.some((p) => !p)) return false;
+      external.pts = pts;
+      external.conf = clamp(num(frame.conf, 1), 0, 1);
+      external.at = performance.now();
+      paint(external.at);
+      return true;
+    },
+    canvas,
+    figureCanvas: canvas,
+    /* 人像层就是 #mpCanvas：透明底，导出 PNG 即白字 + 橙红方块卡片。 */
+    exportFigure() {
+      if (!figCtx) return '';
+      return canvas.toDataURL('image/png');
+    },
+    layout: pos,
+    state,
+    captureFrame,
+    resampleFromQA,
+    motion: () => motionScore,
+    /* 测试/诊断面：真值全部是 JSON，不依赖读画布像素。 */
+    status() {
+      return {
+        camera: state.cam,
+        cameraError: state.camError,
+        segmenter: !!segmenter,
+        segmenterError: state.segError,
+        mask: state.mask,
+        coverage: Math.round(state.coverage * 1000) / 1000,
+        glyphs: state.glyphs,
+        words: state.chars.slice(0, 24),
+        narrateOk: !!state.narrateOk,
+        narrateReason: state.narrateReason || '',
+        narrateCount: state.narrateCount,
+        pos: { x: Math.round(pos.x * 1000) / 1000, y: Math.round(pos.y * 1000) / 1000 },
+        box: state.box,
+        backend: hasBackend
+      };
+    }
+  });
+
+  window.__mirror = { status: () => window.MIRROR.status() };
+
+  /* ---------- 动画：30fps 出画；掩码 ~11Hz，取景/取色 6Hz ---------- */
+  let last = 0;
+  function frame(now) {
+    if (document.hidden) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (state.cam) solveMask(now);
+    if (now - lastColorAt >= 166) {
+      lastColorAt = now;
+      refreshColor();
+      askLayout(now);
+    }
+    narrateTick(now);
+    debugBadge(now);
+    if (now - last >= 33) {
+      last = now;
+      paint(now);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(fit).observe(slot);
+  } else {
+    window.addEventListener('resize', fit);
+  }
+
+  fit();
+  /* 先问 /layout：真后端返回 static:false（或显式 ?api=）才开摄像头；
+     站点静态兜底就停在海报 + idle 骨架，不发任何会 404 的请求。 */
+  loadLayout().then(() => {
+    const q = new URLSearchParams(location.search);
+    const api = q.get('api');
+    const apiConfigured =
+      (!!api && api !== 'off' && api !== '0' && api !== 'false') ||
+      (typeof window.MIRROR_API_BASE === 'string' && !!window.MIRROR_API_BASE);
+    if (!hasBackend && !apiConfigured) return;
+    startCamera().then(() => {
+      if (state.cam) startSegmenterWithRetry();
+    });
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+/* ============================================================
+   你说 / 它问：POST /api/ask {image,say,avoid,history} -> {ok,question}
+   - /layout 是真后端（static:false / ask:true）时只走真接口，请求体带
+     当前摄像头帧的 base64；失败就保留上一句，不回退到 SAMPLE。
+   - 只有站点静态兜底（无后端）时才用 SAMPLE。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const SAMPLE = [
+    '你为什么需要一个镜头来确认自己在被看见？',
+    '如果没有人看，你还会站在这里吗？',
+    '你刚才说的那句话，是你想说的，还是你以为我想听的？',
+    '你希望我记住你，还是记住你刚才说的话？'
+  ];
+  let sampleAt = 0;
+
+  function apiBase() {
+    const q = new URLSearchParams(location.search);
+    const v = q.get('api');
+    if (v === 'off' || v === '0' || v === 'false') return '';
+    if (v) return v === 'same' ? location.origin : v.replace(/\/+$/, '');
+    const w = window.MIRROR_API_BASE;
+    if (typeof w === 'string' && w) return w === 'same' ? location.origin : w.replace(/\/+$/, '');
+    return '';
+  }
+
+  const API = apiBase();
+  const M = window.MIRROR || {};
+
+  /* 已问过的轮次：[{q, a}]（后端 clean_history 的格式，不是字符串数组）。 */
+  const HISTORY_KEY = 'mirror-history-v1';
+  const history = (function () {
+    try {
+      const raw = sessionStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.slice(-8) : [];
+    } catch (e) { return []; }
+  })();
+  function saveHistory() {
+    try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-8))); } catch (e) {}
+  }
+  let lastQuestion = '';
+  let lastAskAt = 0;        // 上次出题的时间，用来算「没人答」
+  let backend = false;
+  let asking = false;
+
+  window.addEventListener('mirror:layout', (e) => {
+    const d = e.detail || {};
+    if (!d.static && d.ask !== false) backend = true;
+  });
+  if (API) backend = true;
+
+  const form = document.querySelector('.content form');
+  const input = form && form.querySelector('input');
+  const reply = document.querySelector('.reply');
+  const qEl = document.querySelector('.ask .q');
+  if (!form || !input || !reply || !qEl) return;
+  qEl.dataset.source = 'static';
+
+  function addSaid(text, me) {
+    const p = document.createElement('p');
+    p.className = 'said ' + (me ? 'me' : 'ai');
+    p.textContent = text;
+    reply.appendChild(p);
+    const lines = reply.querySelectorAll('.said');
+    if (lines.length > 6) lines[0].remove();
+  }
+
+  async function askReal(say) {
+    const base = API || location.origin;
+    const image = M.captureFrame ? M.captureFrame(512) : '';
+    if (!image) return null;
+    const payload = {
+      image,
+      say: say || '',
+      avoid: lastQuestion,
+      history: history.slice(-8)
+    };
+    const ctrl = 'AbortController' in window ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : 0;
+    try {
+      const r = await fetch(base + '/api/ask', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!r.ok) return null;
+      const data = await r.json();
+      if (data && data.ok && typeof data.question === 'string' && data.question.trim()) {
+        return data.question.trim();
+      }
+      return null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function applyQuestion(q, source) {
+    lastQuestion = q;
+    lastAskAt = Date.now();
+    qEl.textContent = q;
+    qEl.dataset.source = source;
+    addSaid(q, false);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const say = input.value.trim();
+    if (!say || asking) return;
+    input.value = '';
+    const previous = lastQuestion;
+    addSaid(say, true);
+
+    if (backend) {
+      asking = true;
+      // 先把「上一问 + 这次回答」并进历史，模型才能接着往下问；
+      // 请求失败时历史留着也无害（下一轮同样可用）。
+      if (previous) { history.push({ q: previous, a: say }); saveHistory(); }
+      const q = await askReal(say);
+      asking = false;
+      if (!q) return; // 后端可用时失败只保留上一句，绝不落到 SAMPLE
+      applyQuestion(q, 'backend');
+      if (M.resampleFromQA) M.resampleFromQA(say, q);
+      return;
+    }
+
+    // 站点静态兜底：没有后端才用示例问题。
+    const q = SAMPLE[sampleAt++ % SAMPLE.length];
+    if (previous) { history.push({ q: previous, a: say }); saveHistory(); }
+    applyQuestion(q, 'sample');
+  });
+
+  /* 首问：等 /layout 判定有后端、并等到摄像头出帧后，主动问一次，
+     这样打开页面看到的就是真问题而不是占位文案。 */
+  async function bootQuestion() {
+    if (!backend || asking) return;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 8000) {
+      const st = M.state || {};
+      if (st.cam) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    asking = true;
+    const q = await askReal('');
+    asking = false;
+    if (q && !lastQuestion) { applyQuestion(q, 'backend'); if (M.resampleFromQA) M.resampleFromQA('', q); }
+  }
+
+  let bootTries = 0;
+  const bootTimer = setInterval(() => {
+    bootTries += 1;
+    if (backend) {
+      clearInterval(bootTimer);
+      bootQuestion();
+    } else if (bootTries > 24) {
+      clearInterval(bootTimer);
+    }
+  }, 500);
+
+  /* 重问：没人回答超过 30 秒，或画面动得太厉害（变化率 > 阈值且距上次出题 8 秒） */
+  const MOTION_REASK = (() => {
+    const v = Number(new URLSearchParams(location.search).get('motion'));
+    return Number.isFinite(v) && v > 0 ? Math.min(1, v) : 0.45;
+  })();
+  setInterval(() => {
+    if (!backend || asking || !lastQuestion) return;
+    const now = Date.now();
+    const silent = now - lastAskAt > 30000;
+    const moved = now - lastAskAt > 8000 && (M.motion ? M.motion() : 0) > MOTION_REASK;
+    if (!silent && !moved) return;
+    asking = true;
+    askReal('').then((q) => {
+      asking = false;
+      if (q) applyQuestion(q, moved ? 'motion' : 'idle');
+    }).catch(() => { asking = false; });
+  }, 1000);
+
+  /* 诊断面：验收脚本读它，不用猜页面文案。 */
+  M.ask = {
+    backend: () => backend,
+    last: () => lastQuestion,
+    source: () => qEl.dataset.source
+  };
+  window.MIRROR = M;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') input.blur();
+  });
+})();
+</script>
+
+<button id="themeToggle" class="theme-toggle" type="button"
+        aria-label="切换纸色 / 墨黑主题" title="切换纸色 / 墨黑（快捷键 D）">
+  <span class="k" data-theme-key="paper">纸色</span><span class="sep">/</span><span class="k" data-theme-key="dark">墨黑</span>
+</button>
+
+<script>
+/* ============================================================
+   黑版 / 纸色版切换：
+   - body.dark 只管 CSS 变量（--paper/--ink/--muted），版面不动
+   - 选择写 localStorage('mirror-theme')，刷新保持；默认纸色
+   - 切换时派发 mirror:theme，让 #copier 的 WebGL 层换 multiply/screen
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const KEY = 'mirror-theme';
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  const keys = btn.querySelectorAll('[data-theme-key]');
+
+  function current() {
+    return document.body.classList.contains('dark') ? 'dark' : 'paper';
+  }
+
+  function paint() {
+    const t = current();
+    for (const k of keys) {
+      const on = k.dataset.themeKey === t;
+      k.classList.toggle('on', on);
+      k.setAttribute('aria-current', on ? 'true' : 'false');
+    }
+    btn.setAttribute('aria-label', t === 'dark' ? '当前墨黑版，切换到纸色版' : '当前纸色版，切换到墨黑版');
+    try {
+      window.dispatchEvent(new CustomEvent('mirror:theme', { detail: { theme: t } }));
+    } catch (e) { /* 老浏览器没有 CustomEvent 构造器：颜色已由 CSS 切好 */ }
+  }
+
+  function apply(t) {
+    document.body.classList.toggle('dark', t === 'dark');
+    try { localStorage.setItem(KEY, t); } catch (e) { /* 隐私模式：本次会话内仍生效 */ }
+    paint();
+  }
+
+  btn.addEventListener('click', () => apply(current() === 'dark' ? 'paper' : 'dark'));
+
+  /* 快捷键 D：输入框里打字时不算，避免把 "d" 吃掉。 */
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    if (e.key !== 'd' && e.key !== 'D') return;
+    e.preventDefault();
+    apply(current() === 'dark' ? 'paper' : 'dark');
+  });
+
+  paint();
+})();
+</script>
+
+</body>
+</html>

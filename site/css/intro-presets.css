@@ -1,0 +1,64 @@
+/* 简介文字的版式预设：文字永远绕开人物所在的中间带（x 30–70vw / y 15–85vh）。
+   只动 transform 与 opacity，绝不动 top/left —— 避免逐帧重排版，掉帧就掉在这。 */
+
+.hero { position: relative; min-height: 100vh; }
+
+/* 关键：定位基准必须是 .hero 本身，不能是 .wrap ——
+   .wrap 有自己的 padding/offset，按 vh 摆放会整体下移，90vh 直接掉出屏幕。 */
+.intro-slots { position: static; }
+
+.intro-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: var(--w, auto);
+  transform: translate3d(var(--x, 50vw), var(--y, 40vh), 0) translateX(var(--tx, 0));
+  transition: transform 520ms cubic-bezier(.2, .7, .2, 1), opacity 520ms ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 切换瞬间才开合成层，平时不占 */
+.intro-slots.is-moving .intro-item { will-change: transform, opacity; }
+
+.intro-item[data-slot="copy"] p { margin: 0 0 .55em; }
+.intro-item[data-slot="copy"] p:last-child { margin-bottom: 0; }
+
+/* 预设指示器 */
+.preset-dots {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 22px;
+  display: flex;
+  gap: 10px;
+  z-index: 4;
+}
+.preset-dots button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(232, 228, 220, .28);
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(232, 228, 220, .55);
+  font: 11px/1 ui-monospace, monospace;
+  cursor: pointer;
+  transition: color 200ms, border-color 200ms, background 200ms;
+}
+.preset-dots button:hover { color: #e8e4dc; border-color: rgba(232, 228, 220, .6); }
+.preset-dots button[aria-current="true"] {
+  color: #0b0c0e;
+  background: #e8e4dc;
+  border-color: #e8e4dc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-item { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .intro-item { transition-duration: 320ms; }
+  .preset-dots { right: 14px; bottom: 14px; }
+}

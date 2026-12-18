@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实时 · 组件拼成的人 · collage2</title>
+  <script type="module" crossorigin src="./assets/realtime-5AXJ4xBo.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/solve-BvrqrY9W.js">
+  <link rel="stylesheet" crossorigin href="./assets/realtime-Bp3ZgQEe.css">
+</head>
+<body>
+  <div class="rt-root">
+    <div class="rt-stage" id="rt-stage">
+      <video id="rt-video" playsinline muted autoplay></video>
+      <div class="rt-scrim"></div>
+      <!-- Filled once by src/realtime.js with real DOM nodes. The person is a
+           component collage: bars trace each mask run, glyphs/chips fill the
+           subject bbox. -->
+      <div class="rt-figure" id="rt-figure"></div>
+      <div class="rt-type" id="rt-type"></div>
+      <div class="rt-grain"></div>
+      <div class="rt-vignette"></div>
+    </div>
+
+    <header class="rt-hud">
+      <div class="rt-brand">组件拼成的人 / COMPONENT COLLAGE <span class="rt-live" id="rt-live">BOOT</span></div>
+      <dl class="rt-stats">
+        <div><dt>CAMERA</dt><dd id="rt-cam">—</dd></div>
+        <div><dt>SEGMENT</dt><dd id="rt-seg">—</dd></div>
+        <div><dt>SOLVE</dt><dd id="rt-solve">—</dd></div>
+        <div><dt>RENDER</dt><dd id="rt-fps">—</dd></div>
+      </dl>
+    </header>
+
+    <div class="rt-hint" id="rt-hint">
+      <strong>把摄像头对准自己</strong>
+      <span>你的轮廓会由几百个 DOM 组件拼出来；你动，组件跟着动。</span>
+      <button id="rt-retry" type="button">重新连接摄像头</button>
+    </div>
+
+    <footer class="rt-foot">
+      <span>MediaPipe Selfie Segmentation · 本地推理，画面不上传 · DOM 组件渲染</span>
+      <span>6 Hz solve / 30 fps+ transform · HUD 按 D 刷新</span>
+    </footer>
+  </div>
+
+</body>
+</html>

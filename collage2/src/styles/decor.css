@@ -1,0 +1,33 @@
+/* decor.css — paradigm A: the artwork is a decorative component.
+   Every solved coordinate is written inline by src/poster.js; nothing in this
+   file pins a component to a pixel. The no-JS fallback is normal flow. */
+
+.poster[data-paradigm="decor"] .art {
+  position: absolute;
+  object-fit: cover;
+  object-position: center;
+}
+
+.poster[data-paradigm="decor"] .copy {
+  padding: var(--margin-y) var(--margin-x);
+  max-width: 72%;
+}
+
+.poster[data-paradigm="decor"] .copy > [data-role] {
+  margin-bottom: var(--gap-head);
+}
+
+.poster[data-paradigm="decor"][data-solved="true"] .copy {
+  position: static;
+  padding: 0;
+  max-width: none;
+}
+
+.poster[data-paradigm="decor"][data-solved="true"] .copy > [data-role] {
+  position: absolute;
+  margin: 0;
+}
+
+.poster[data-paradigm="decor"][data-solved="true"] .copy > [data-role] .line {
+  white-space: pre;
+}

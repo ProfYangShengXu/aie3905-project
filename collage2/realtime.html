@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实时 · 组件拼成的人 · collage2</title>
+  <link rel="stylesheet" href="/src/styles/realtime.css">
+  <link rel="stylesheet" href="/src/styles/edgeqa.css">
+</head>
+<body>
+  <div class="rt-root">
+    <div class="rt-stage" id="rt-stage">
+      <video id="rt-video" playsinline muted autoplay></video>
+      <div class="rt-scrim"></div>
+      <div class="rt-scrim rt-scrim--text"></div>
+      <!-- Filled once by src/realtime.js with real DOM nodes. The person is a
+           component collage: bars trace each mask run, glyphs/chips fill the
+           subject bbox. -->
+      <div class="rt-figure" id="rt-figure"></div>
+      <div class="rt-type" id="rt-type"></div>
+      <div class="rt-grain"></div>
+      <div class="rt-vignette"></div>
+    </div>
+
+    <header class="rt-hud">
+      <div class="rt-brand">组件拼成的人 / COMPONENT COLLAGE <span class="rt-live" id="rt-live">BOOT</span></div>
+      <dl class="rt-stats">
+        <div><dt>CAMERA</dt><dd id="rt-cam">—</dd></div>
+        <div><dt>SEGMENT</dt><dd id="rt-seg">—</dd></div>
+        <div><dt>SOLVE</dt><dd id="rt-solve">—</dd></div>
+        <div><dt>RENDER</dt><dd id="rt-fps">—</dd></div>
+        <div><dt>PRESET</dt><dd id="rt-preset">P5 四角</dd></div>
+        <div><dt>MODE</dt><dd id="rt-mode">自动</dd></div>
+        <div><dt>EDGE</dt><dd id="rt-edge">—</dd></div>
+      </dl>
+    </header>
+
+    <div class="rt-rule rt-rule--top"></div>
+    <div class="rt-rule rt-rule--bottom"></div>
+    <div class="rt-caption rt-caption--no">S05–01</div>
+    <div class="rt-caption rt-caption--foot">CAM 01 · SEG 54fps · 词 128</div>
+
+    <div class="rt-hint" id="rt-hint">
+      <strong>把摄像头对准自己</strong>
+      <span>你的轮廓会由几百个 DOM 组件拼出来；你动，组件跟着动。</span>
+      <button id="rt-retry" type="button">重新连接摄像头</button>
+    </div>
+
+    <footer class="rt-foot">
+      <span>MediaPipe Selfie Segmentation · 本地推理，画面不上传 · DOM 组件渲染</span>
+      <span>自动排版 · 1–5 锁定模式 / 0 恢复自动 · ?preset=Pn|auto · ?debug=mode · ?static=1 冻结截图 · ?qa=1 两侧问答（打字 → Enter 发送 / Esc 退出 / R 重置会话）· HUD 按 D 刷新</span>
+    </footer>
+  </div>
+
+  <!-- Two-black-bars dialogue layer. It is a sibling of .rt-root on purpose:
+       the stage is transform-scaled and clipped, so the bars must be drawn in
+       viewport coordinates. Positioned by src/lib/edgeqa.mjs. The live region
+       is in the initial markup so assistive tech sees it before content. -->
+  <div class="rt-qa" id="rt-qa" hidden>
+    <div class="rt-qa-panel rt-qa-left" id="rt-qa-left">
+      <div class="rt-qa-label" aria-hidden="true">AI 问</div>
+      <div class="rt-qa-text" id="rt-qa-q" aria-hidden="true"></div>
+    </div>
+    <div class="rt-qa-panel rt-qa-right" id="rt-qa-right">
+      <div class="rt-qa-label" aria-hidden="true">你答</div>
+      <div class="rt-qa-text" id="rt-qa-a" aria-hidden="true"></div>
+      <div class="rt-qa-ph" id="rt-qa-ph" hidden aria-hidden="true">直接打字 · Enter 发送 · Esc 退出</div>
+    </div>
+    <div class="rt-qa-sr" id="rt-qa-sr" role="log" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="/src/realtime.js"></script>
+</body>
+</html>

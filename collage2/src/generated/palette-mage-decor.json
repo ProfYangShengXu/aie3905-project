@@ -1,0 +1,45 @@
+{
+  "name": "mage-decor",
+  "paper": "#fbf0f1",
+  "paper2": "#e9dbdd",
+  "ink": "#0a3b3c",
+  "muted": "#4e6969",
+  "accent": "#c2693f",
+  "tint1": "#f5e1cd",
+  "tint2": "#f7cbcb",
+  "rule": "#a9bcbc",
+  "contrast": {
+    "body": 11.06,
+    "muted": 5.31,
+    "accent": 3.5
+  },
+  "swatches": [
+    {
+      "hex": "#123c3c",
+      "share": 0.755
+    },
+    {
+      "hex": "#1e5651",
+      "share": 0.129
+    },
+    {
+      "hex": "#0a3b3c",
+      "share": 0.036
+    },
+    {
+      "hex": "#c2693f",
+      "share": 0.014
+    },
+    {
+      "hex": "#263f3b",
+      "share": 0.014
+    },
+    {
+      "hex": "#915d3e",
+      "share": 0.012
+    }
+  ],
+  "source": "art/mage.png",
+  "maskCoverage": 0.49,
+  "artHash": "54a97c9d7640"
+}

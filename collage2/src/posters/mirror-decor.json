@@ -1,0 +1,18 @@
+{
+  "id": "mirror-decor",
+  "paradigm": "decor",
+  "art": "art/mirror.png",
+  "canvas": { "w": 1080, "h": 1620 },
+  "artBox": { "x": 0.22, "y": 0.14, "w": 0.56, "h": 0.775 },
+  "palette": { "from": "art/mirror.png", "primary": "auto", "accent": "auto" },
+  "copy": {
+    "title": "倒影",
+    "kicker": "AIE3905 · S05",
+    "lead": "一个会向你提问的 AI",
+    "leadEn": "MIRROR",
+    "body": "你站到镜头前。屏幕上的你没有脸，只有字。那些字不是我写的——是模型看着我，一个词一个词说出来的。",
+    "meta": ["418 文字块", "0.998 跟随一致度", "AIE3905 · S05"]
+  },
+  "fragments": [],
+  "seed": 17
+}

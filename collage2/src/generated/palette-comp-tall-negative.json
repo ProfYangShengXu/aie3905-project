@@ -1,0 +1,45 @@
+{
+  "name": "comp-tall-negative",
+  "paper": "#fbf0f1",
+  "paper2": "#e9dbdd",
+  "ink": "#093a3c",
+  "muted": "#4e696a",
+  "accent": "#c4693f",
+  "tint1": "#f5e1cd",
+  "tint2": "#f7cbcb",
+  "rule": "#a9bcbc",
+  "contrast": {
+    "body": 11.2,
+    "muted": 5.3,
+    "accent": 3.46
+  },
+  "swatches": [
+    {
+      "hex": "#133d3d",
+      "share": 0.57
+    },
+    {
+      "hex": "#1e5651",
+      "share": 0.235
+    },
+    {
+      "hex": "#c4693f",
+      "share": 0.052
+    },
+    {
+      "hex": "#093a3c",
+      "share": 0.041
+    },
+    {
+      "hex": "#71543d",
+      "share": 0.037
+    },
+    {
+      "hex": "#274a45",
+      "share": 0.015
+    }
+  ],
+  "source": "art/comp-tall.png",
+  "maskCoverage": 0.4,
+  "artHash": "0a75d5004784"
+}
